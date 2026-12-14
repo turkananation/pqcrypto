@@ -1,8 +1,8 @@
 # Engineering Guide
 
-Last updated: 2026-06-16
+Last updated: 2026-12-14
 
-This guide is for contributors working on the current `0.4.5` repository.
+This guide is for contributors working on the current `0.4.6` repository.
 
 ## Setup
 
