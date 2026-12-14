@@ -1,27 +1,6 @@
 name: Visibility
 
 on:
-  push:
-    branches:
-      - develop
-      - main
-    paths:
-      - "tool/visibility/**"
-      - "site/**"
-      - "llms.txt"
-      - "llms-full.txt"
-      - "identity.json"
-      - "developer-ai.txt"
-      - "faq-ai.txt"
-      - "ai.txt"
-      - "robots-ai.txt"
-      - "robots.txt"
-      - ".github/copilot-instructions.md"
-      - ".github/instructions/**"
-      - ".cursor/rules/**"
-      - ".windsurfrules"
-      - ".github/workflows/visibility.yml"
-      - ".github/workflows/pages.yml"
   pull_request:
     branches:
       - develop

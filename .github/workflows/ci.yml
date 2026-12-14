@@ -6,10 +6,12 @@ name: CI
 # are decomposed so failures and progress remain visible instead of being hidden
 # in one long-running `dart test` process.
 on:
+  # Branch pushes do not run CI: every change reaches develop or main through a
+  # pull request, which runs this workflow once. Tag pushes are the release
+  # gate. This avoids a second identical run when a branch is also a PR head.
   push:
-    branches:
-      - develop
-      - main
+    tags:
+      - 'v*'
   pull_request:
     branches:
       - develop
