@@ -7,13 +7,11 @@ import 'params.dart';
 import 'packing.dart';
 
 class DilithiumSymmetric {
-  /// `2 - (b mod 5)` for `b = 0..14`. Index 15 is never stored.
-  static const List<int> _eta2HalfByte = <int>[
-    2, 1, 0, -1, -2, //
-    2, 1, 0, -1, -2, //
-    2, 1, 0, -1, -2, //
-    0,
-  ];
+  /// `2 - (b mod 5)` for a half-byte `b`, without a secret-indexed table.
+  ///
+  /// `(b * 13) >> 6` equals `b ~/ 5` for `b` in `0..15`, so the result is
+  /// exact for every half-byte. Index 15 is rejected by the caller.
+  static int _eta2Value(int b) => 2 - (b - (((b * 13) >> 6) * 5));
 
   /// CRH(seed): variable output bytes from SHAKE-256 (default 64)
   static Uint8List crh(Uint8List seed, [int length = 64]) {
@@ -134,8 +132,8 @@ class DilithiumSymmetric {
       while (ctr < n) {
         final b = xof.squeezeByte();
         final t0 = b & 0x0F, t1 = b >> 4;
-        final v0 = _eta2HalfByte[t0];
-        final v1 = _eta2HalfByte[t1];
+        final v0 = _eta2Value(t0);
+        final v1 = _eta2Value(t1);
         if (t0 < 15) coeffs[ctr++] = v0;
         if (ctr < n && t1 < 15) coeffs[ctr++] = v1;
       }
