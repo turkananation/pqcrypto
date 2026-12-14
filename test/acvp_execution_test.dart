@@ -21,6 +21,7 @@
 /// - Monte Carlo (MCT) groups have a different iterative shape and are
 ///   counted and skipped.
 @TestOn('vm') // Reads the checked-in ACVP JSON corpus with dart:io.
+// ignore_for_file: avoid_print
 library;
 
 import 'dart:convert';
@@ -196,6 +197,8 @@ String _levelBoundPreHash(String parameterSet) => switch (parameterSet) {
 };
 
 void main() {
+  print('ACVP execution: NIST vectors under test/data/ACVP');
+
   group('ML-KEM ACVP', () {
     test('keyGen produces the expected ek and dk', () {
       final prompt = _load('ML-KEM-keyGen-FIPS203/prompt.json');
@@ -594,6 +597,9 @@ void main() {
           }
         }
       }
+      print(
+        'ACVP KMAC: $executed executed, $partialSkipped skipped (partial final byte)',
+      );
       expect(executed, 3);
       expect(partialSkipped, 1597);
     });
@@ -768,6 +774,10 @@ void main() {
           }
         }
       }
+      print(
+        'ACVP ParallelHash: $cases executed, $partialSkipped skipped '
+        '(partial final message byte), $mctSkipped MCT skipped',
+      );
       expect(cases, 72);
       expect(publicApiCases, 13);
       expect(mctSkipped, 4);

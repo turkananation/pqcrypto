@@ -88,6 +88,31 @@ jobs:
           /tmp/pqcrypto-slhdsa-bench-aot --parameter=sha2128f
           /tmp/pqcrypto-slhdsa-bench-aot --parameter=shake128f
 
+  acvp:
+    name: ACVP corpus execution
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    # Runs the checked-in NIST ACVP prompt/expectedResults pairs: the
+    # integrity/pairing test and the execution test. Counts for skipped
+    # cases are asserted inside the test and printed in the log.
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Dart SDK (stable)
+        uses: dart-lang/setup-dart@v1
+        with:
+          sdk: stable
+
+      - name: Install dependencies
+        run: dart pub get
+
+      - name: Check ACVP corpus integrity and pairing
+        run: dart test --concurrency=1 test/acvp_corpus_test.dart
+
+      - name: Execute ACVP cases
+        run: dart test --concurrency=1 test/acvp_execution_test.dart
+
   slhdsa-acvp:
     name: SLH-DSA ACVP (${{ matrix.parameter }})
     runs-on: ubuntu-latest
