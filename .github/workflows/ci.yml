@@ -113,6 +113,29 @@ jobs:
       - name: Execute ACVP cases
         run: dart test --concurrency=1 test/acvp_execution_test.dart
 
+  acvp-diagnostic:
+    name: ACVP diagnostic (non-blocking)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    # Non-blocking by design: prints every case that disagrees with the NIST
+    # expected value so the PR log shows exactly which vectors do not follow
+    # their declared bit lengths. Never fails the workflow.
+    continue-on-error: true
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Dart SDK (stable)
+        uses: dart-lang/setup-dart@v1
+        with:
+          sdk: stable
+
+      - name: Install dependencies
+        run: dart pub get
+
+      - name: Report ACVP mismatches
+        run: dart run tool/acvp_diagnostic.dart
+
   slhdsa-acvp:
     name: SLH-DSA ACVP (${{ matrix.parameter }})
     runs-on: ubuntu-latest
