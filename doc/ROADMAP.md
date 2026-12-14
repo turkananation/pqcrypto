@@ -125,23 +125,9 @@ implementation sequence only.
 See [SLHDSA_FIPS205_RELEASE_GUIDE.md](SLHDSA_FIPS205_RELEASE_GUIDE.md) for the
 full A-Z implementation, hardening, and milestone plan.
 
-## 0.5.0 - Performance and Platform Work
+## 0.5.0 - FIPS 202 and SP 800-185
 
-GitHub milestone: **v0.5.0 - Performance and Platform Work**.
-
-| Issue | Task                                            | Priority | Status |
-| ----- | ----------------------------------------------- | -------- | ------ |
-| #7    | Add automated benchmark suite.                  | P1       | Open   |
-| #11   | Measure AOT, dart2js, and dart2wasm paths.      | P1       | Open   |
-| #12   | Consider `Int32List` Kyber polynomial refactor. | P2       | Closed. Coefficients are an `Int16List`. |
-| #13   | Consider in-place Kyber NTT.                    | P2       | Open   |
-| #14   | Evaluate native SHAKE only as optional tooling. | P3       | Open   |
-
-Zero runtime dependencies stay unless a separate package boundary is introduced.
-
-## 0.6.0 - FIPS 202 and SP 800-185
-
-GitHub milestone: **v0.6.0 - FIPS 202 and SP 800-185**. Spillover milestone: **v0.7.0 - FIPS 202 and SP 800-185 spillover** (no issues). Controlled by [FIPS202_SP800185_RELEASE_GUIDE.md](FIPS202_SP800185_RELEASE_GUIDE.md).
+GitHub milestone: **v0.5.0 - FIPS 202 and SP 800-185** (released). Controlled by [FIPS202_SP800185_RELEASE_GUIDE.md](FIPS202_SP800185_RELEASE_GUIDE.md).
 
 | Issue | Task                                              | Priority | Status |
 | ----- | ------------------------------------------------- | -------- | ------ |
@@ -158,6 +144,20 @@ GitHub milestone: **v0.6.0 - FIPS 202 and SP 800-185**. Spillover milestone: **v
 | #46   | VM/web portability and benchmarks.                | P1       | Closed |
 | #47   | Release docs, changelog, and package metadata.    | P0       | Closed |
 | #48   | Epic.                                             | P0       | Closed |
+
+## 0.6.0 - Performance and Platform Work
+
+GitHub milestone: **v0.6.0 - Performance and Platform Work**.
+
+| Issue | Task                                            | Priority | Status |
+| ----- | ----------------------------------------------- | -------- | ------ |
+| #7    | Add automated benchmark suite.                  | P1       | Open   |
+| #11   | Measure AOT, dart2js, and dart2wasm paths.      | P1       | Open   |
+| #12   | Consider `Int32List` Kyber polynomial refactor. | P2       | Closed. Coefficients are an `Int16List`. |
+| #13   | Consider in-place Kyber NTT.                    | P2       | Open   |
+| #14   | Evaluate native SHAKE only as optional tooling. | P3       | Open   |
+
+Zero runtime dependencies stay unless a separate package boundary is introduced.
 
 Release criteria:
 
@@ -186,7 +186,7 @@ Release criteria:
 | Algorithm  | Direction                                                                         |
 | ---------- | --------------------------------------------------------------------------------- |
 | SLH-DSA    | 0.4.0, FIPS 205, all 12 sets (SHAKE + SHA-2), hash-based; reuses FIPS 202/180-4.  |
-| SHA-3      | 0.6.0 target, 0.7.0 spillover; full FIPS 202 and SP 800-185 release workstream.   |
+| SHA-3      | 0.5.0, full FIPS 202 and SP 800-185 shipped.                                      |
 | LMS / XMSS | Stateful HBS (SP 800-208); separate future workstream. NIST ACVP vectors on hand. |
 | HQC        | Consider after final standard details are stable and ML-KEM remains green.        |
 | FN-DSA     | Defer until sampler and side-channel approach are credible in Dart.               |

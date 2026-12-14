@@ -21,14 +21,12 @@ plan for algorithm conformance, corpus provenance, security hardening, API
 design, test evidence, issue tracking, and public claim discipline. The exact
 acceptable wording lives in [FIPS_140_BOUNDARY.md](FIPS_140_BOUNDARY.md).
 
-Release train: **0.6.0** is the target for the first complete FIPS 202 /
-SP 800-185 release scope. **0.7.0** is reserved for spillover if the full
-standards surface or its validation evidence cannot close in 0.6.0 without
-weakening the claim boundary.
+Release train: **0.5.0** shipped the first complete FIPS 202 / SP 800-185
+release scope. No standards surface was left for spillover.
 
 ## Completion Status (2026-12-14)
 
-**Complete for the 0.6.0 release scope.** The Definition of Done below is met
+**Complete for the 0.5.0 release scope.** The Definition of Done below is met
 except for the release tag/publish step, which is a maintainer action.
 
 In place:
@@ -55,7 +53,7 @@ In place:
 
 Remaining release action:
 
-- Tag and publish 0.6.0, then point the release tag at the published commit.
+- Tag and publish 0.5.0, then point the release tag at the published commit.
 
 ## Release Strategy
 
@@ -71,7 +69,7 @@ Controlling decisions:
 2. **Split implementation into evidence-backed stages.** Complete FIPS 202
    first, then SP 800-185 encodings and cSHAKE, then KMAC, TupleHash, and
    ParallelHash.
-3. **Use 0.6.0 as the release target and 0.7.0 as disciplined spillover.**
+3. **Use 0.5.0 as the release target.**
    Incomplete surfaces move forward as tracked scope; they do not become
    undocumented partial claims.
 4. **Do not imply full support from partial evidence.** Current SHA3-224/256/
@@ -723,11 +721,11 @@ Performance gates:
 
 ## Milestone Plan
 
-The roadmap target is **0.6.0**. Milestones M0-M6 are ordered so that FIPS 202
+The shipped release is **0.5.0**. Milestones M0-M6 are ordered so that FIPS 202
 can be completed before SP 800-185 derived functions depend on it. Any unfinished
-standards surface that misses 0.6.0 moves to **0.7.0** with the same evidence
-requirements; no issue may be closed by downgrading public wording to hide a
-partial implementation.
+standards surface that had missed 0.5.0 would have moved to a later release
+with the same evidence requirements; no issue was closed by downgrading public
+wording to hide a partial implementation.
 
 ### M0 - Guide, issues, and source lock
 

@@ -90,9 +90,9 @@ Each row is available in both the `SHAKE` and `SHA-2` hash families
 
 To stay dependency-free, `pqcrypto` vendors the hash primitives the algorithms
 need: FIPS 202 SHA-3/SHAKE (in `lib/src/common/keccak.dart`) and FIPS 180-4
-SHA-2 (used by HashML-DSA). These are **internal** and not exported as a public
-hashing API today; full FIPS 202 and SP 800-185 (cSHAKE/KMAC/TupleHash) are
-planned for 0.7.0. See [Architecture](Architecture) and the
+SHA-2 (used by HashML-DSA). These are **internal** to the PQC algorithms; the FIPS 202 / SP 800-185
+surface (SHA-3, SHAKE, cSHAKE, KMAC, TupleHash, ParallelHash) is separately
+exported at the package root as of 0.5.0. See [Architecture](Architecture) and the
 [Documentation Index](Documentation-Index).
 
 For the deeper math and code layout, see

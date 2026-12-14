@@ -19,8 +19,8 @@ shipped changes are in
 
 | Version | Theme                          | Notes                                                                                       |
 | ------- | ------------------------------ | ------------------------------------------------------------------------------------------- |
-| 0.5.0   | **Performance & platform**     | Automated benchmark suite across AOT/dart2js/dart2wasm.                                     |
-| 0.6.0   | **Full FIPS 202 + SP 800-185** | SHA-3 corpus completion, cSHAKE, KMAC, TupleHash, ParallelHash (0.7.0 spillover if needed). |
+| 0.5.0   | **Full FIPS 202 + SP 800-185** | SHA-3 corpus completion, cSHAKE, KMAC, TupleHash, ParallelHash. Released.                    |
+| 0.6.0   | **Performance & platform**     | Automated benchmark suite across AOT/dart2js/dart2wasm.                                     |
 | 1.0.0   | **Stable API**                 | Frozen public API; evidence and docs aligned.                                               |
 
 ## Under consideration
