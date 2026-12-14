@@ -1,8 +1,8 @@
 # Engineering Guide
 
-Last updated: 2026-06-16
+Last updated: 2026-12-14
 
-This guide is for contributors working on the current `0.4.5` repository.
+This guide is for contributors working on the current `0.4.6` repository.
 
 ## Setup
 
@@ -62,7 +62,7 @@ separate: a passing ML-KEM set is not ML-DSA or SLH-DSA evidence.
 | Path                            | Responsibility                                    |
 | ------------------------------- | ------------------------------------------------- |
 | `lib/pqcrypto.dart`             | Public exports.                                   |
-| `lib/src/common/keccak.dart`    | Partial vendored FIPS 202 (SHA3/SHAKE + XOF).     |
+| `lib/src/common/keccak.dart`    | Vendored FIPS 202 (SHA3/SHAKE + XOF).             |
 | `lib/src/common/shake.dart`     | SHAKE wrappers + incremental XOF.                 |
 | `lib/src/common/sp800_185.dart` | Encodings and cSHAKE128/256.                      |
 | `lib/src/common/kmac.dart`      | KMAC128/256 and KMACXOF128/256.                   |

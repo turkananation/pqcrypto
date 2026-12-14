@@ -1,6 +1,6 @@
 # Known Bugs and Validation Gaps
 
-Last updated: 2026-06-16
+Last updated: 2026-12-14
 
 This file tracks bugs that affect current claims, tests, or release planning.
 For security prioritization, also read [SECURITY_AUDIT.md](SECURITY_AUDIT.md).
@@ -34,8 +34,9 @@ No open bugs currently affect the documented release claims.
 | FIX-11 | Fixed  | ML-DSA    | `_checkNorm` early-exit timing leak.                       | Replaced by no-early-exit `_normExceeds`.                          |
 | FIX-12 | Fixed  | All       | No shared zeroization helpers.                             | `lib/src/common/zeroize.dart`; used in KEM/DSA `finally` blocks.   |
 | FIX-13 | Fixed  | ML-KEM    | `Random.secure()` per call.                                | Cached `_secureRng`.                                               |
-| FIX-14 | Fixed  | ML-KEM    | Decapsulation branched after the ciphertext comparison.    | Constant-time branchless output select; 3000 KATs byte-exact.      |
+| FIX-14 | Fixed  | ML-KEM    | Decapsulation branched after the ciphertext comparison.    | Branchless output select; 3000 VM KATs byte-exact; portable J(z‖c) test (FIX-16). |
 | FIX-15 | Fixed  | Example   | Shared-secret equality used `Uint8List.toString()`.        | Byte-wise equality in `example/main.dart`.                         |
+| FIX-16 | Fixed  | ML-KEM    | dart2js returned a K'/K_bar hybrid for invalid ciphertexts (GHSA-r683-c652-7385). | Arithmetic sign mask; `test/kem_implicit_rejection_test.dart` passes on VM, dart2js, and dart2wasm. |
 
 ## How to Retire an Open Bug
 

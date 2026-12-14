@@ -1,6 +1,6 @@
 # Progress Tracker
 
-Last updated: 2026-11-25
+Last updated: 2026-12-14
 
 This tracker reconciles the current codebase, changelog, and local verification
 snapshot. It deliberately separates ML-KEM evidence, ML-DSA evidence, and the
@@ -10,7 +10,7 @@ claim boundary for both algorithms.
 
 | Area              | Status           | Evidence                                                                                      |
 | ----------------- | ---------------- | --------------------------------------------------------------------------------------------- |
-| Version           | 0.4.5            | `pubspec.yaml`, `CHANGELOG.md`.                                                               |
+| Version           | 0.4.6            | `pubspec.yaml`, `CHANGELOG.md`.                                                               |
 | Runtime deps      | Complete         | No runtime dependencies; FIPS 202 and FIPS 180-4 primitives vendored.                         |
 | FIPS 202          | Partial          | SHA3-224/256/384/512 plus SHAKE128/256; official byte examples and table tests pass.          |
 | SP 800-185        | Partial          | Encodings, cSHAKE, KMAC/KMACXOF, TupleHash/TupleHashXOF, and ParallelHash/ParallelHashXOF match their NIST samples. |
@@ -38,7 +38,7 @@ claim boundary for both algorithms.
 | Maintain current FIPS 202 vendored Keccak tests.   | Open   | `dart test test/keccak_test.dart`.                                                   |
 | Maintain input-validation regressions.             | Open   | `dart test test/kem_validation_test.dart`.                                           |
 | Maintain native interop for ML-KEM/ML-DSA/SLH-DSA. | Open   | `tool/openssl_interop` with OpenSSL 4.0.1; `tool/liboqs_interop` with liboqs 0.15.0. |
-| Add constant-time output select in decaps.         | Done   | Branchless select; ML-KEM KAT corpus remains byte-exact.                             |
+| Add branchless output select in decaps.         | Done   | Branchless select; ML-KEM KAT corpus remains byte-exact.                             |
 | Avoid per-call `Random.secure()` construction.     | Done   | Cached `_secureRng` in KEM.                                                          |
 
 ## Phase 2 - ML-DSA Correctness and Validation
@@ -105,7 +105,7 @@ first (reuses `KeccakXof`, no new primitive); the SHA-2 family followed
 | Full VM and web package platform matrix.                    | Done   | VM decomposed matrix; 217/217 on dart2js and dart2wasm.  |
 | Visibility and AI-discovery release boundary.               | Done   | Generated surfaces present SLH-DSA as released in 0.4.0. |
 | Package publication preflight.                              | Done   | Valid archive; expected dirty-worktree warning only.     |
-| Maintainer v0.4.0 tag/publish decision.                     | Done   | Tagged and published. Current package is 0.4.5.           |
+| Maintainer v0.4.0 tag/publish decision.                     | Done   | Tagged and published. Current package is 0.4.6.           |
 | Vendor + KAT-gate HMAC-SHA-256/512 (RFC 4231).              | Done   | `hmac_test` green.                                       |
 | Vendor + KAT-gate MGF1-SHA-256/512 (RFC 8017).              | Done   | `mgf1_test` green.                                       |
 | `ADRS^c` (22B) + SHA-2 hashing (cat 1 + cat 3/5 split).     | Done   | `slhdsa_hashing_test`, `slhdsa_address_test` green.      |
@@ -168,4 +168,4 @@ Fresh M4 verification on 2026-06-15:
 - `dart pub publish --dry-run --ignore-warnings` validated the 190 KB package
   archive, with only the expected uncommitted-worktree warning.
 
-0.4.0 was tagged and published. The current package is 0.4.5.
+0.4.0 was tagged and published. The current package is 0.4.6.

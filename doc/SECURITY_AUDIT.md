@@ -1,6 +1,6 @@
 # Security Audit and Risk Register
 
-Last updated: 2026-11-25
+Last updated: 2026-12-14
 
 This document tracks security-relevant findings against the current repository
 state. It is evidence-scoped: when a finding is not directly verified in this
@@ -40,8 +40,9 @@ pass, it is marked as open or needs verification.
 | DSA-13     | Sampler exhaustion         | `RejNTTPoly`/`RejBoundedPoly`/`SampleInBall` squeeze an incremental XOF.                           |
 | SEC-01     | Secret lifetime            | `lib/src/common/zeroize.dart`; applied in keygen/sign `finally` blocks.                            |
 | SHA2-01    | HashML-DSA pre-hash        | `sha2_test.dart` pins SHA-256/384/512 against direct NIST vectors.                                 |
-| KEM-10     | Decapsulation selection    | Constant-time branchless select of K' vs implicit-rejection; 3000 KATs exact.                      |
+| KEM-10     | Decapsulation selection    | Branchless select of K' vs J(z‖c); exact on VM, dart2js, and dart2wasm (`kem_implicit_rejection_test.dart`); VM KATs exact. Not a constant-time claim. |
 | KEM-11     | RNG allocation             | `_secureRng` is a cached `Random.secure()` reused across calls.                                    |
+| KEM-12     | ML-KEM web implicit rejection | GHSA-r683-c652-7385: under dart2js the invalid-ciphertext select returned a hybrid of K' and K_bar instead of K_bar. Fixed; `kem_implicit_rejection_test.dart` checks `J(z‖c)` on VM, dart2js, and dart2wasm. |
 
 ## Open Findings
 
@@ -73,6 +74,12 @@ no longer divide. The replacement is a Barrett multiply-shift plus one ±q
 mask, proved against the old residue on `[-2000000, q^2]` and on every product
 of two residues. That is not a constant-time guarantee on the Dart VM,
 dart2js, or dart2wasm.
+
+The dart2js invalid-ciphertext select defect tracked as GHSA-r683-c652-7385
+is fixed. The select is branchless and byte-exact on the VM, dart2js, and
+dart2wasm; `test/kem_implicit_rejection_test.dart` pins the FIPS 203
+implicit-rejection value `J(z || c)` on all three backends. This is
+correctness/regression evidence, not a constant-time guarantee.
 
 Remaining hardening work should focus on maintaining KAT/native-interop
 coverage, monitoring secret lifetime, and deepening side-channel review as the

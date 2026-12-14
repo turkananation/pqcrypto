@@ -16,7 +16,7 @@ CMVP/FIPS 140 module validation
 | 0.1.0   | Initial ML-KEM release        | ML-KEM 512/768/1024 with KAT evidence.                                                                                                                        |
 | 0.2.0   | ML-KEM validation hardening   | Input validation, KAT discovery, scoped ML-KEM docs.                                                                                                          |
 | 0.2.1   | OpenSSL and zero-dep release  | All-parameter OpenSSL interop, vendored FIPS 202, web tests.                                                                                                  |
-| 0.3.0   | ML-DSA validation + hardening | Byte-exact FIPS 204 KATs (44/65/87 × raw/pure/hashed × det/hedged), HashML-DSA, vendored SHA-2, KEM constant-time output selection, zeroization, SECURITY.md. |
+| 0.3.0   | ML-DSA validation + hardening | Byte-exact FIPS 204 KATs (44/65/87 × raw/pure/hashed × det/hedged), HashML-DSA, vendored SHA-2, KEM branchless output selection, zeroization, SECURITY.md.     |
 | 0.3.1   | Package metadata alignment    | Published package metadata reflects zero dependencies, ML-KEM, ML-DSA, and checked-in vector evidence.                                                        |
 | 0.4.0   | SLH-DSA (FIPS 205, 12 sets)   | All 12 SLH-DSA sets (SHAKE + SHA-2) byte-exact on the 1,248-case NIST ACVP corpus; hedged API, verify-after-sign, OpenSSL/liboqs interop.                     |
 | 0.4.2   | Docs in the published archive | Cookbook markdown ships in the pub.dev archive. Tag `vX.Y.Z` publishes and opens the GitHub Release.                                                          |

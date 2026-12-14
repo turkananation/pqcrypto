@@ -48,10 +48,10 @@ design; compose them from your stack (see [Cookbook](Cookbook)).
 - **Separate polynomial types.** ML-KEM (`q = 3329`, incomplete NTT) and ML-DSA
   (`q = 8380417`, complete NTT) use different rings, so they use different
   polynomial types rather than a shared abstraction — easier to audit.
-- **Pure Dart arithmetic.** Typed integer arrays and web-safe arithmetic (no
-  reliance on signed `>>`/`<<` that `dart2js` evaluates as 32-bit) so behavior is
-  identical on the VM, `dart2js`, and `dart2wasm`.
-- **Best-effort hardening.** Constant-time output selection in ML-KEM
+- **Pure Dart arithmetic.** Typed integer arrays and web-safe 32-bit arithmetic,
+  with explicit masks and cross-backend tests for every signed shift, so
+  behavior is identical on the VM, `dart2js`, and `dart2wasm`.
+- **Best-effort hardening.** Branchless output selection in ML-KEM
   decapsulation, no-early-exit norm checks in ML-DSA, and best-effort
   zeroization of secret buffers in `finally` blocks. These are best-effort, not
   hard guarantees — see [Security Posture](Security-Posture).

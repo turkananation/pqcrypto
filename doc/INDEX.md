@@ -1,6 +1,6 @@
 # pqcrypto Documentation Index
 
-Last updated: 2026-11-26
+Last updated: 2026-12-14
 
 This is the canonical documentation root for `pqcrypto`. Use `doc/` links for
 project documentation; the older documentation directory has been retired.
@@ -9,8 +9,8 @@ project documentation; the older documentation directory has been retired.
 
 | Area                         | Current state                                                                                                                                     |
 | ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Package version              | `0.4.5`                                                                                                                                           |
-| Runtime dependencies         | None. Partial FIPS 202 SHA3/SHAKE is vendored in `lib/src/common/keccak.dart`.                                                                    |
+| Package version              | `0.4.6`                                                                                                                                           |
+| Runtime dependencies         | None. FIPS 202 SHA3/SHAKE and SP 800-185 functions are vendored under `lib/src/common/`.                                                          |
 | ML-KEM                       | Supported for ML-KEM-512, ML-KEM-768, and ML-KEM-1024 with checked-in KAT and interop evidence.                                                   |
 | ML-DSA                       | FIPS 204-aligned for ML-DSA-44/65/87; byte-exact on the checked-in KAT corpus (raw/pure/hashed × det/hedged). Not CMVP/FIPS 140 validated.        |
 | FIPS 202 / SP 800-185        | SHA3-224/256/384/512, SHAKE128/256, and XOFs. Official lengths pass on the VM, Chrome, and dart2wasm. Encodings, cSHAKE, KMAC/KMACXOF, TupleHash/TupleHashXOF, and ParallelHash/ParallelHashXOF are implemented. |
