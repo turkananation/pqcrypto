@@ -70,12 +70,25 @@ have `isSample` set to false. This directory does not rewrite that field.
 | `ML-DSA-sigVer-FIPS204/prompt.json` | 3125947 | `e2cba4589389756fa0bea1a7e6837138bf0a81f9d14234c9ee8f6d33caa1654e` |
 | `ML-DSA-sigVer-FIPS204/expectedResults.json` | 13956 | `e1d84ef1b2f35196278ab0b0ed6a46ec62cc03d2dfa92c564199e1999bfb8ea6` |
 
-```bash
-dart test test/acvp_corpus_test.dart
-```
+## Execution and known upstream inconsistencies
 
-This test checks file bytes and that prompt cases pair with
-expected results by `tgId` and `tcId`. It does not execute the algorithms.
+`test/acvp_corpus_test.dart` checks file bytes and that prompt cases pair with
+expected results by `tgId` and `tcId`. `test/acvp_execution_test.dart`
+executes the cases. `tool/acvp_diagnostic.dart` prints every case that
+disagrees with its expected value.
+
+Some cases with a partial final byte do not follow their declared bit
+lengths. This is reported upstream:
+
+- <https://github.com/usnistgov/ACVP-Server/issues/440> - ParallelHash files
+  use a byte-oriented block count and discard residual bits.
+- <https://github.com/usnistgov/ACVP-Server/issues/352> - KMAC results for
+  bit-oriented key lengths.
+- <https://github.com/usnistgov/ACVP-Server/issues/212> - ParallelHash MCT.
+
+Local evidence: `tcId 49` of ParallelHash-128 declares `len=3`, but its
+expected output equals the empty-message output. The execution test runs the
+cases that follow their declared lengths and asserts the skip counts.
 
 ## NIST Notice
 
