@@ -408,6 +408,7 @@ arithmetic — so it diversifies against any future lattice cryptanalysis:
 
 - **Implicit Rejection**: Implementation of the modified Fujisaki-Okamoto transform guarantees that invalid ciphertexts produce a pseudo-random shared secret (derived from internal secret $z$) rather than failing. This prevents chosen-ciphertext timing attacks.
 - **Branchless output selection**: ML-KEM decapsulation always computes both the re-encryption secret `K'` and the implicit-rejection secret `J(z‖c)` and selects between them with a branchless mask, so success vs. rejection does not leak through control flow. The mask is byte-exact on the VM, dart2js, and dart2wasm; this is not a formal constant-time guarantee.
+- **KMAC key and tag sizes**: use a key at least as long as the target security strength (`minimumRecommendedKeyBytes`: 16 for KMAC128, 32 for KMAC256) and a tag of at least `minimumRecommendedTagBytes` (8). `checked: true` enforces both. Short tags reduce online forgery resistance. KMAC is a MAC/PRF, not HMAC-SHA3.
 - **Best-effort zeroization**: secret intermediates are overwritten in `finally` blocks by an internal helper (`lib/src/common/zeroize.dart`). The helper is not part of the public API. It does not catch buffers the garbage collector already copied. See [doc/SECURITY_AUDIT.md](doc/SECURITY_AUDIT.md).
 - **ML-DSA norm checks**: `_normExceeds` scans all 256 coefficients with no
   early exit; residual branch-direction timing remains documented as
