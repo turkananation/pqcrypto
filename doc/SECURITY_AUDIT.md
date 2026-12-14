@@ -43,15 +43,15 @@ pass, it is marked as open or needs verification.
 | KEM-10     | Decapsulation selection    | Branchless select of K' vs J(z‖c); exact on VM, dart2js, and dart2wasm (`kem_implicit_rejection_test.dart`); VM KATs exact. Not a constant-time claim. |
 | KEM-11     | RNG allocation             | `_secureRng` is a cached `Random.secure()` reused across calls.                                    |
 | KEM-12     | ML-KEM web implicit rejection | GHSA-r683-c652-7385: under dart2js the invalid-ciphertext select returned a hybrid of K' and K_bar instead of K_bar. Fixed; `kem_implicit_rejection_test.dart` checks `J(z‖c)` on VM, dart2js, and dart2wasm. |
+| DSA-21     | HashML-DSA pre-hash        | Resolved: `MlDsaPreHash` covers all 12 FIPS 204 Table 2 pre-hashes; the ACVP execution test runs all 135 HashML-DSA cases.          |
+| HASH-20    | FIPS 202 completeness      | Resolved: the official NIST example corpus, including non-byte lengths, passes on the VM, dart2js, and dart2wasm.                    |
 
 ## Open Findings
 
 | ID      | Severity | Area                  | Finding                                                                    | Required action                                          |
 | ------- | -------- | --------------------- | -------------------------------------------------------------------------- | -------------------------------------------------------- |
-| DSA-20  | Medium   | ML-DSA / ML-KEM side channels | Secret coefficient `%` / `~/` on the hot paths is gone. Rejection sampling still branches, and pure Dart is not provably constant-time. | Keep the best-effort wording; do not claim constant-time. |
-| DSA-21  | Low      | HashML-DSA coverage   | Only the level-bound SHA-2 pre-hash is exposed.                            | Add SHAKE pre-hash paths if needed.                      |
+| DSA-20  | Medium   | ML-DSA / ML-KEM side channels | Secret coefficient `%` / `~/` on the hot paths is gone and the secret-indexed eta table is removed. Rejection sampling still branches, and pure Dart is not provably constant-time. | Keep the best-effort wording; do not claim constant-time. |
 | DOC-01  | Medium   | Assurance wording     | Any broad "FIPS validated" claim exceeds the evidence.                     | Keep wording evidence-scoped.                            |
-| HASH-20 | Medium   | FIPS 202 completeness | Non-byte examples and complete official corpus coverage remain incomplete. | Complete FIPS 202 guide gates before broad SHA-3 claims. |
 | HASH-21 | Medium   | SP 800-185            | cSHAKE, KMAC, TupleHash, and ParallelHash match their NIST samples. | Keep claims on those samples. |
 
 DOC-01 detail: the acceptable/unacceptable wording list is in
@@ -124,14 +124,13 @@ implemented security posture includes:
 Residual, accepted risks (do not affect KAT conformance):
 
 - Products, NTT butterflies, `power2Round`, and the norm canonicalizer no
-  longer use `%` or `~/`. `ExpandS` for `eta = 2` uses a 16-entry table in
-  place of `b mod 5`. The accept/reject branch in `ExpandS`, the signing
+  longer use `%` or `~/`. `ExpandS` for `eta = 2` computes `b mod 5`
+  arithmetically, with no table indexed by secret data. The accept/reject branch in `ExpandS`, the signing
   retry, and `SampleInBall`'s secret-dependent coefficient indexes are still
   data-dependent. Masks and limb arithmetic are not a
   constant-time guarantee on the VM, dart2js, or dart2wasm. Best-effort
   zeroization is also not a hard memory-erasure guarantee under Dart's GC.
   See DSA-20.
-- HashML-DSA exposes only the level-bound SHA-2 pre-hash (DSA-21).
 - This is algorithm/KAT conformance evidence, not a CMVP/FIPS 140 validation.
 
 ## SLH-DSA Security Boundary
@@ -144,7 +143,7 @@ domain separation, total verification, slow-set opt-in, and optional
 verify-after-sign have focused regressions.
 BUFF/performance guidance and per-target benchmark baselines are published.
 The decomposed VM matrix and both web compiler suites are green. 0.4.0 was
-tagged and published. The current package is 0.4.5.
+tagged and published. The current package is 0.5.0.
 
 | ID     | Severity | Area                    | Status and residual                                                                                                                   |
 | ------ | -------- | ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
@@ -159,6 +158,27 @@ rejection-sampling timing loop (WOTS+ chain lengths and FORS leaf selection
 derive from the public digest), so constant-time work is largely not the issue;
 fault/grafting, RBG quality, and the BUFF gap are the real risks. See
 [SLHDSA_FIPS205_RELEASE_GUIDE.md](SLHDSA_FIPS205_RELEASE_GUIDE.md).
+
+## Side-Channel and Timing Audit (2026-12-14)
+
+Read-only source audit of the released 0.5.0 tree. It is static analysis: no
+instrumented timing or cache measurements were run, and Dart JIT/GC noise
+bounds practical exploitability.
+
+| ID    | Severity | Location                                | Finding                                                                                                                     | Status                                                                                   |
+| ----- | -------- | --------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
+| SC-01 | Medium   | `dilithium/symmetric.dart` `_rejBoundedPoly` | Rejection loop branches and iterates on secret-derived half-bytes.                                                     | Accepted: inherent to FIPS 204 sampling; hedged signing is the default.                   |
+| SC-02 | Medium   | `dilithium/dsa.dart` `signInternal`     | Signing retry loop rejects candidates from the secret mask `y`; iteration count is secret-dependent.                          | Accepted: inherent to FIPS 204; no constant-time claim.                                   |
+| SC-03 | Low      | `dilithium/symmetric.dart`              | Secret-indexed 16-entry table lookup.                                                                                         | Resolved: replaced by arithmetic `_eta2Value`.                                             |
+| SC-04 | Low      | `dilithium/rounding.dart` `makeHint`    | Data-dependent ternary inside the signing loop.                                                                              | Accepted: the hint is part of the signature.                                              |
+| SC-05 | Info     | `dilithium/reduce.dart` `mlDsaReduce32` | Documented int32 exactness relied on backend shift behavior.                                                                 | Verified: boundary values exact on VM and dart2js; pinned by `division_free_reduce_test.dart`. |
+| SC-06 | Low      | `slhdsa/wots.dart`                     | WOTS/FORS chain lengths and checksum conversion follow the secret-derived digest.                                            | Accepted: the signature publishes those digits.                                          |
+
+Verified clean in the same pass: the ML-KEM decapsulation select uses the
+corrected branchless mask with a regression test; `_normExceeds` has no early
+exit; no secret-dependent `%` or `~/` remains on the ML-KEM/ML-DSA hot paths;
+Keccak and SHA-2 control flow depend only on public lengths; inputs are
+validated before decoding; secret intermediates are zeroized in `finally`.
 
 ## Audit Commands
 
