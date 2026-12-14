@@ -4,7 +4,7 @@ Last updated: 2026-12-14
 
 ## Project Summary
 
-`pqcrypto` is a pure Dart post-quantum cryptography package. Version `0.4.6`
+`pqcrypto` is a pure Dart post-quantum cryptography package. Version `0.5.0`
 ships three NIST-standardized families: ML-KEM, ML-DSA, and SLH-DSA. Treat them
 as equal, independently-evidenced surfaces.
 
@@ -24,7 +24,7 @@ as equal, independently-evidenced surfaces.
   hedged-by-default with context strings, HashSLH-DSA, explicit deterministic and
   slow-signing (`allowSlowSigning`) paths, and optional verify-after-sign. This
   is KAT/ACVP/regression evidence, NOT a CMVP/FIPS 140 validation claim.
-- **Version:** 0.4.6.
+- **Version:** 0.5.0.
 - **Runtime dependencies:** none. FIPS 202 SHA3/SHAKE and FIPS 180-4 SHA-2 are
   vendored in `lib/src/common/`.
 - **Canonical documentation root:** `doc/`.
@@ -137,10 +137,9 @@ Expected as of this update:
 ML-DSA (FIPS 204) and SLH-DSA (FIPS 205, all 12 sets) are both complete per the
 Definitions of Done in
 [doc/MLDSA_FIPS204_RELEASE_GUIDE.md](doc/MLDSA_FIPS204_RELEASE_GUIDE.md) and
-[doc/SLHDSA_FIPS205_RELEASE_GUIDE.md](doc/SLHDSA_FIPS205_RELEASE_GUIDE.md). The
-0.4.0 metadata is prepared; cutting the release branch, tag, and `dart pub
-publish` are deliberate, outward-facing steps left to the maintainer. Remaining
-engineering work:
+[doc/SLHDSA_FIPS205_RELEASE_GUIDE.md](doc/SLHDSA_FIPS205_RELEASE_GUIDE.md).
+0.4.0 through 0.4.6 are published. The next release is 0.5.0, which completes
+the FIPS 202 / SP 800-185 surface. Remaining engineering work:
 
 - Deeper side-channel review: per-iteration branch directions in `_normExceeds`,
   the ML-DSA/SLH-DSA rejection loops, and SLH-DSA signing are best-effort, not

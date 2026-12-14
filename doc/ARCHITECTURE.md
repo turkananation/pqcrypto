@@ -1,10 +1,10 @@
 # pqcrypto Architecture
 
-Last updated: 2026-06-16
+Last updated: 2026-12-14
 
 `pqcrypto` is a pure Dart post-quantum cryptography package with three delivered
 algorithm families: ML-KEM (FIPS 203), ML-DSA (FIPS 204), and SLH-DSA
-(FIPS 205). Version `0.4.0` ships all three. ML-KEM and ML-DSA are byte-exact
+(FIPS 205). The current package is `0.5.0`. ML-KEM and ML-DSA are byte-exact
 against their checked-in NIST KAT corpora; SLH-DSA is byte-exact on the
 checked-in 1,248-case official NIST ACVP sample corpus across all 12 SHA2/SHAKE
 parameter sets. Native OpenSSL/liboqs interop lives under `tool/` and remains
@@ -12,9 +12,10 @@ outside the runtime package. This is algorithm/KAT and interop evidence, not a
 CMVP/FIPS 140 module validation — see
 [FIPS_140_BOUNDARY.md](FIPS_140_BOUNDARY.md).
 
-FIPS 202 support currently includes SHA3-224/256/384/512, SHAKE128/256, and
-incremental SHAKE XOFs. Complete corpus/non-byte coverage and SP 800-185 remain
-planned in [FIPS202_SP800185_RELEASE_GUIDE.md](FIPS202_SP800185_RELEASE_GUIDE.md).
+FIPS 202 support includes SHA3-224/256/384/512, SHAKE128/256, and incremental
+SHAKE XOFs. The official example lengths, including non-byte messages, pass on
+the VM, Chrome, and dart2wasm. SP 800-185 encodings and cSHAKE128/256 are implemented. KMAC128/256 and KMACXOF128/256 are in `lib/src/common/kmac.dart`. TupleHash128/256 and TupleHashXOF128/256 are in `lib/src/common/tuplehash.dart`. ParallelHash128/256 and ParallelHashXOF128/256 are in `lib/src/common/parallelhash.dart`. See
+[FIPS202_SP800185_RELEASE_GUIDE.md](FIPS202_SP800185_RELEASE_GUIDE.md).
 
 ## Package Shape
 
@@ -25,6 +26,10 @@ pqcrypto/
     src/
       common/
         keccak.dart                # vendored FIPS 202 SHA3/SHAKE + KeccakXof
+        sp800_185.dart             # encodings and cSHAKE128/256
+        kmac.dart                  # KMAC128/256 and KMACXOF128/256
+        tuplehash.dart             # TupleHash128/256 and TupleHashXOF128/256
+        parallelhash.dart          # ParallelHash128/256 and ParallelHashXOF128/256
         keccak_parameters.dart     # tested Keccak-f[1600] and function profiles
         shake.dart                 # SHAKE wrappers + incremental XOF
         sha2.dart                  # vendored FIPS 180-4 SHA-2 functions
@@ -60,7 +65,7 @@ pqcrypto/
     data/
       MLKEM/                       # checked-in ML-KEM KAT corpus + README
       MLDSA/                       # checked-in ML-DSA KAT corpus (18 files) + README
-      FIPS202/                     # selected official byte examples + provenance
+      FIPS202/                     # official NIST examples, all six lengths, plus provenance
       SLHDSA/                      # official ACVP sample corpus + provenance
     kat_evaluator_test.dart        # VM-only ML-KEM KAT runner (3000 vectors)
     mldsa_kat_test.dart            # VM-only discovered ML-DSA KAT runner (18 files)
@@ -103,12 +108,10 @@ The full plan is in
 ## Planned: FIPS 202 Completion and SP 800-185
 
 The current Keccak implementation is a shared primitive for ML-KEM, ML-DSA, and
-SLH-DSA. It is **partial FIPS 202 support**, not a complete standalone SHA-3
-release surface: SHA3-224/256/384/512, SHAKE128/256, and incremental
-SHAKE XOFs exist. Selected official NIST byte examples and direct constants,
-suffix, rate, and capacity tests are present. Non-byte example handling, the
-complete official corpus, and SP 800-185 remain planned for 0.6.0 or controlled
-0.7.0 spillover.
+SLH-DSA. It is not a complete standalone SHA-3 release. SHA3-224/256/384/512,
+SHAKE128/256, and incremental SHAKE XOFs exist. The official NIST examples for
+every listed message length pass on the VM, Chrome, and dart2wasm.
+`lib/src/common/sp800_185.dart` has the encodings and cSHAKE. `lib/src/common/kmac.dart` has KMAC and KMACXOF. `lib/src/common/tuplehash.dart` has TupleHash and TupleHashXOF. `lib/src/common/parallelhash.dart` has ParallelHash and ParallelHashXOF.
 
 The target architecture keeps Keccak ownership in `lib/src/common/keccak.dart`
 and adds `lib/src/common/sp800_185.dart` for the derived functions:
@@ -153,8 +156,7 @@ checked-in NIST ACVP corpus.
 
 The published package has no third-party runtime dependencies. Current FIPS 202
 SHA3/SHAKE support is vendored in `lib/src/common/keccak.dart`; `shake.dart`
-wraps that implementation. Full FIPS 202 and SP 800-185 remain planned 0.6.0
-work, with 0.7.0 spillover only if the evidence gate requires it.
+wraps that implementation. Full FIPS 202 and SP 800-185 shipped in 0.5.0.
 The OpenSSL and liboqs interop code lives in separate unpublished path packages
 under `tool/openssl_interop/` and `tool/liboqs_interop/`. They are not part of
 the runtime package.

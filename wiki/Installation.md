@@ -19,7 +19,7 @@ This adds the latest version to your `pubspec.yaml`:
 
 ```yaml
 dependencies:
-  pqcrypto: ^0.4.0
+  pqcrypto: ^0.5.0
 ```
 
 Then import the single public library:

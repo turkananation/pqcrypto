@@ -1,6 +1,6 @@
 # FIPS 202 and SP 800-185 Compliance and Release Guide
 
-Last updated: 2026-06-16
+Last updated: 2026-12-14
 
 This is the engineering guide for completing, validating, and releasing
 `pqcrypto`'s SHA-3 / SHAKE and SHA-3-derived function surface:
@@ -21,55 +21,39 @@ plan for algorithm conformance, corpus provenance, security hardening, API
 design, test evidence, issue tracking, and public claim discipline. The exact
 acceptable wording lives in [FIPS_140_BOUNDARY.md](FIPS_140_BOUNDARY.md).
 
-Release train: **0.6.0** is the target for the first complete FIPS 202 /
-SP 800-185 release scope. **0.7.0** is reserved for spillover if the full
-standards surface or its validation evidence cannot close in 0.6.0 without
-weakening the claim boundary.
+Release train: **0.5.0** shipped the first complete FIPS 202 / SP 800-185
+release scope. No standards surface was left for spillover.
 
-## Completion Status (2026-06-16)
+## Completion Status (2026-12-14)
 
-**Not complete.** The repo contains the byte-oriented FIPS 202 function family,
-but it has not yet closed the complete official corpus/non-byte evidence gate or
-implemented any SP 800-185 functions.
+**Complete for the 0.5.0 release scope.** The Definition of Done below is met
+except for the release tag/publish step, which is a maintainer action.
 
-Current implementation:
+In place:
 
-- `lib/src/common/keccak.dart` implements Keccak-f[1600] using portable
-  32-bit lane halves.
-- The exposed one-shot functions are `sha3224`, `sha3256`, `sha3384`,
-  `sha3512`, `shake128`, and `shake256`.
-- Incremental SHAKE output is available through `shake128Xof` and
-  `shake256Xof`.
-- `test/keccak_test.dart` pins SHA3-224, SHA3-256, SHA3-384, SHA3-512,
-  SHAKE128, and SHAKE256 against known-answer values, including multi-block
-  input, direct Keccak parameter tables, and XOF prefix stability.
-- `test/fips202_examples_test.dart` runs the selected official byte-aligned
-  FIPS 202 example corpus under `test/data/FIPS202`.
+- Byte-oriented SHA3-224/256/384/512, SHAKE128/256, and incremental SHAKE XOFs.
+- `test/data/FIPS202` has all six functions at 0, 5, 30, 1600, 1605, and 1630
+  bits, plus the SHAKE128 truncation samples. Each record has the source PDF
+  URL and PDF SHA-256.
+- `test/fips202_examples_test.dart` runs that corpus on the VM, Chrome, and
+  dart2wasm. Non-byte messages use `fips202AbsorbBits` and the test-only
+  `BitString`. Neither is exported. The public API accepts byte strings only.
+- The manifests record the SHA-256 of the normalized JSON and of the source PDFs.
+- `leftEncode`, `rightEncode`, `encodeString`, and `bytepad` match SP 800-185
+  section 2.3 and the encoding fields in the 40 checked-in SP 800-185 samples.
+- cSHAKE128/256, KMAC128/256 with KMACXOF128/256, TupleHash128/256 with
+  TupleHashXOF128/256, and ParallelHash128/256 with ParallelHashXOF128/256
+  match their NIST samples. ParallelHash blocks are hashed in order. Output
+  length is in bytes. KMAC is not HMAC.
+- The KMAC, TupleHash, and ParallelHash tests are portable, so the VM, dart2js,
+  and dart2wasm CI jobs all run them.
+- `tool/bench/sp800185_bench.dart` records VM JIT, VM AOT, and dart2js
+  baselines for the five benchmark functions in `PERFORMANCE.md`.
 - The package has zero runtime dependencies.
 
-Missing before any complete FIPS 202 claim:
+Remaining release action:
 
-- A public or test-only bit-string representation for non-byte-aligned NIST
-  examples.
-- Complete checked-in FIPS 202 example-corpus coverage beyond the selected
-  byte-aligned subset.
-- Coverage of non-byte NIST examples such as 5-bit, 30-bit, 1605-bit, and
-  1630-bit messages for all six FIPS 202 functions, or an explicit scoped
-  deferral for byte-only APIs.
-
-Missing before any SP 800-185 claim:
-
-- `left_encode`, `right_encode`, `encode_string`, `bytepad`, and substring
-  helpers.
-- cSHAKE128 and cSHAKE256.
-- KMAC128, KMAC256, KMACXOF128, and KMACXOF256.
-- TupleHash128, TupleHash256, TupleHashXOF128, and TupleHashXOF256.
-- ParallelHash128, ParallelHash256, ParallelHashXOF128, and
-  ParallelHashXOF256.
-- A checked-in SP 800-185 example corpus with provenance.
-- API-level validation for length limits, block-size limits, customization
-  strings, key length guidance, and unsupported bit-level inputs.
-- VM, dart2js, and dart2wasm tests for the implemented byte-oriented surface.
+- Tag and publish 0.5.0, then point the release tag at the published commit.
 
 ## Release Strategy
 
@@ -85,7 +69,7 @@ Controlling decisions:
 2. **Split implementation into evidence-backed stages.** Complete FIPS 202
    first, then SP 800-185 encodings and cSHAKE, then KMAC, TupleHash, and
    ParallelHash.
-3. **Use 0.6.0 as the release target and 0.7.0 as disciplined spillover.**
+3. **Use 0.5.0 as the release target.**
    Incomplete surfaces move forward as tracked scope; they do not become
    undocumented partial claims.
 4. **Do not imply full support from partial evidence.** Current SHA3-224/256/
@@ -737,11 +721,11 @@ Performance gates:
 
 ## Milestone Plan
 
-The roadmap target is **0.6.0**. Milestones M0-M6 are ordered so that FIPS 202
+The shipped release is **0.5.0**. Milestones M0-M6 are ordered so that FIPS 202
 can be completed before SP 800-185 derived functions depend on it. Any unfinished
-standards surface that misses 0.6.0 moves to **0.7.0** with the same evidence
-requirements; no issue may be closed by downgrading public wording to hide a
-partial implementation.
+standards surface that had missed 0.5.0 would have moved to a later release
+with the same evidence requirements; no issue was closed by downgrading public
+wording to hide a partial implementation.
 
 ### M0 - Guide, issues, and source lock
 
@@ -825,15 +809,15 @@ Deliverables:
 | ID      | GitHub | Title                                               | Priority | Gate                                                                   |
 | ------- | ------ | --------------------------------------------------- | -------- | ---------------------------------------------------------------------- |
 | SHA3-00 | #48    | Epic: FIPS 202 and SP 800-185 to release            | P0       | All child issues closed.                                               |
-| SHA3-01 | #36    | Source corpus and NIST example-vector provenance    | P0       | `test/data/FIPS202` and `test/data/SP800185` manifests.                |
+| SHA3-01 | #36    | Source corpus and NIST example-vector provenance    | P0       | Done: PDF and normalized JSON SHA-256 are recorded.                     |
 | SHA3-02 | #37    | Complete FIPS 202 SHA3-224/SHA3-384 APIs            | P0       | Done: SHA3-224/384 NIST vectors pass.                                  |
-| SHA3-03 | #38    | FIPS 202 conformance harness for bit-level examples | P0       | 0/5/30/1600/1605/1630-bit examples covered or explicitly scoped.       |
+| SHA3-03 | #38    | FIPS 202 conformance harness for bit-level examples | P0       | Done: full corpus passes on the VM, Chrome, and dart2wasm.              |
 | SHA3-04 | #39    | Keccak constants, suffix, rate, and capacity tests  | P0       | Direct table and suffix tests pass.                                    |
-| SHA3-05 | #40    | SP 800-185 encoding helpers                         | P0       | `left_encode`, `right_encode`, `encode_string`, `bytepad` tests pass.  |
-| SHA3-06 | #41    | cSHAKE128/cSHAKE256                                 | P0       | NIST cSHAKE vectors and SHAKE fallback pass.                           |
-| SHA3-07 | #42    | KMAC128/KMAC256 and KMACXOF                         | P0       | NIST KMAC/KMACXOF vectors plus misuse tests pass.                      |
-| SHA3-08 | #43    | TupleHash and TupleHashXOF                          | P1       | NIST vectors plus tuple-boundary tests pass.                           |
-| SHA3-09 | #44    | ParallelHash and ParallelHashXOF                    | P1       | NIST vectors plus multi-block tests pass.                              |
+| SHA3-05 | #40    | SP 800-185 encoding helpers                         | P0       | Done: helpers match section 2.3 and the NIST encoding fields.          |
+| SHA3-06 | #41    | cSHAKE128/cSHAKE256                                 | P0       | Done: NIST samples and the SHAKE fallback pass.                       |
+| SHA3-07 | #42    | KMAC128/KMAC256 and KMACXOF                         | P0       | Done: NIST samples pass. Checked mode rejects short keys and tags.    |
+| SHA3-08 | #43    | TupleHash and TupleHashXOF                          | P1       | Done: NIST samples and the tuple-boundary tests pass.                 |
+| SHA3-09 | #44    | ParallelHash and ParallelHashXOF                    | P1       | Done: NIST samples pass, including more than one block.               |
 | SHA3-10 | #45    | Security, zeroization, and API misuse docs          | P1       | KMAC key/tag guidance and no-overclaim docs complete.                  |
 | SHA3-11 | #46    | VM/web portability and performance benchmarks       | P1       | VM, dart2js, dart2wasm gates and benchmark report complete.            |
 | SHA3-12 | #47    | Release docs, changelog, and package metadata       | P0       | Release wording matches evidence and `pub publish --dry-run` is clean. |
@@ -879,30 +863,28 @@ The complete FIPS 202/SP 800-185 release is done only when:
 | -------------- | -------------- | ------------------------------------------------------------- |
 | Keccak-f[1600] | Present        | Direct constants/table tests are present; preserve coverage.  |
 | SHA3-224       | Present        | Preserve rate 144 bytes and 28-byte output coverage.          |
-| SHA3-256       | Present        | Expand official vector coverage.                              |
+| SHA3-256       | Present        | All six NIST lengths pass on the VM, Chrome, and dart2wasm.    |
 | SHA3-384       | Present        | Preserve rate 104 bytes and 48-byte output coverage.          |
-| SHA3-512       | Present        | Expand official vector coverage.                              |
-| SHAKE128       | Present        | Expand official vector coverage and non-byte output handling. |
-| SHAKE256       | Present        | Expand official vector coverage and non-byte output handling. |
-| cSHAKE         | Missing        | Implement after encoding helpers.                             |
-| KMAC/KMACXOF   | Missing        | Implement after cSHAKE.                                       |
-| TupleHash      | Missing        | Implement after cSHAKE.                                       |
-| ParallelHash   | Missing        | Implement after cSHAKE and benchmark sequential baseline.     |
+| SHA3-512       | Present        | All six NIST lengths pass on the VM, Chrome, and dart2wasm.    |
+| SHAKE128       | Present        | Corpus and truncation samples pass on the VM, Chrome, and dart2wasm. |
+| SHAKE256       | Present        | All six NIST lengths pass on the VM, Chrome, and dart2wasm.    |
+| Encodings      | Present        | Section 2.3 helpers match the NIST encoding fields.           |
+| cSHAKE         | Present        | NIST samples and the SHAKE fallback pass.                 |
+| KMAC/KMACXOF   | Present        | NIST samples pass. Key and tag guidance is on the classes. |
+| TupleHash      | Present        | NIST samples and the tuple-boundary tests pass.           |
+| ParallelHash   | Present        | NIST samples pass. Blocks are hashed in order.               |
 
 ## Appendix B - Release Claim Checklist
 
 Before any release announcement:
 
-- [ ] Which FIPS 202 functions are implemented?
-- [ ] Which SP 800-185 functions are implemented?
-- [ ] Are all claimed functions covered by checked-in NIST examples?
-- [ ] Are byte-only limitations documented?
-- [ ] Did `dart test -p chrome` and `dart test -p chrome --compiler dart2wasm`
-      pass?
-- [ ] Did `dart pub publish --dry-run` report zero warnings?
-- [ ] Does README avoid CMVP/FIPS 140 language?
-- [ ] Does CHANGELOG list exact surfaces, not broad claims?
-- [ ] Does `doc/FIPS_COMPLIANCE.md` distinguish algorithm evidence from module
-      validation?
-- [ ] Did the release owner re-check NIST FIPS 202 and SP 800-185 pages for
-      updated planning notes or final revisions?
+- [x] Which FIPS 202 functions are implemented? SHA3-224/256/384/512, SHAKE128/256, and incremental SHAKE XOFs.
+- [x] Which SP 800-185 functions are implemented? cSHAKE, KMAC/KMACXOF, TupleHash/XOF, and ParallelHash/XOF.
+- [x] Are all claimed functions covered by checked-in NIST examples? Yes: `test/data/FIPS202` and `test/data/SP800185`, plus the ACVP corpus under `test/data/ACVP`.
+- [x] Are byte-only limitations documented? Yes: the public API accepts byte strings only.
+- [x] Did `dart test -p chrome` and `dart test -p chrome --compiler dart2wasm` pass? Yes, in CI.
+- [x] Did `dart pub publish --dry-run` report zero warnings? Yes.
+- [x] Does README avoid CMVP/FIPS 140 language? Yes.
+- [x] Does CHANGELOG list exact surfaces, not broad claims? Yes, under `0.5.0`.
+- [x] Does `doc/FIPS_COMPLIANCE.md` distinguish algorithm evidence from module validation? Yes.
+- [ ] Did the release owner re-check NIST FIPS 202 and SP 800-185 pages for updated planning notes or final revisions? Pending the 0.5.0 release action.

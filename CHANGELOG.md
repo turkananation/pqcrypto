@@ -1,5 +1,27 @@
 # Changelog
 
+## 0.5.0 - 2026-12-14
+
+### Added
+
+- FIPS 202 NIST examples for 0, 5, 30, 1600, 1605, and 1630-bit messages, plus SHAKE128 truncation samples.
+- Run that FIPS 202 corpus on the VM, Chrome, and dart2wasm.
+- SP 800-185 cSHAKE, KMAC, TupleHash, and ParallelHash sample vectors.
+- `leftEncode`, `rightEncode`, `encodeString`, and `bytepad`.
+- cSHAKE128 and cSHAKE256. Public output length is in bytes. Empty function name and customization return SHAKE128 or SHAKE256.
+- KMAC128, KMAC256, KMACXOF128, and KMACXOF256.
+- TupleHash128, TupleHash256, TupleHashXOF128, and TupleHashXOF256.
+- ParallelHash128, ParallelHash256, ParallelHashXOF128, and ParallelHashXOF256. Blocks are hashed in order.
+- NIST ACVP `prompt.json` and `expectedResults.json` for cSHAKE, KMAC, TupleHash, ParallelHash, ML-KEM, and ML-DSA. Existing SLH-DSA and `.rsp` corpora are unchanged.
+- HashML-DSA pre-hash selection for every approved FIPS 204 pre-hash (`MlDsaPreHash`), executed against all 135 ACVP pre-hash cases.
+
+### Changed
+
+- Keccak-f[1600] rounds are straight-line 32-bit lanes, and one-shot sponges reuse one wiped scratch. SHA-512 rotates return into locals.
+- Record 0.4.0 through 0.4.6 as published. ML-KEM coefficients are an `Int16List`.
+- Check non-byte FIPS 202 examples with internal `fips202AbsorbBits`.
+- Added `tool/bench/sp800185_bench.dart` and recorded VM JIT, VM AOT, and dart2js baselines for SHA3-256, SHAKE256, KMAC256, TupleHash256, and ParallelHash256 in `PERFORMANCE.md`.
+
 ## 0.4.6
 
 ### Security

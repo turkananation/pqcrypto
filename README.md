@@ -27,13 +27,15 @@
 
 **pqcrypto** is a pure Dart library implementing Post-Quantum Cryptography (PQC) algorithms, targeting compatibility with Flutter and the Dart web ecosystem.
 
-The `0.4.0` package provides a **FIPS 203-aligned implementation of ML-KEM
+The `0.5.0` package provides a **FIPS 203-aligned implementation of ML-KEM
 (Kyber)**, a **FIPS 204-aligned implementation of ML-DSA (Dilithium)**, and a
 **FIPS 205-aligned implementation of SLH-DSA (SPHINCS+) across all 12 parameter
 sets** — each with checked-in known-answer / ACVP vectors and focused unit
 coverage. SLH-DSA covers both hash families (SHAKE and SHA-2) over 128/192/256
 and the small/fast (`s`/`f`) variants, and is byte-exact on the 1,248 official
-NIST ACVP sample cases.
+NIST ACVP sample cases. It also exports the FIPS 202 SHA-3/SHAKE family and
+the SP 800-185 derived functions (cSHAKE, KMAC, TupleHash, ParallelHash),
+with checked-in NIST examples.
 
 Native-provider tooling cross-checks the delivered primitives against OpenSSL
 and liboqs without changing the runtime package boundary: ML-KEM has the A-G
@@ -77,7 +79,7 @@ not claimed.
     [doc/PERFORMANCE.md](doc/PERFORMANCE.md).
 - **Platform Agnostic**:
   - 100% Pure Dart. Works on Android, iOS, Windows, Linux, macOS, and Web (dart2js/dart2wasm) — verified on all three backends in CI.
-  - **Zero dependencies.** No third-party packages at all: the current FIPS 202 surface (SHA3-224/256/384/512, SHAKE128/256, and incremental SHAKE XOFs) is vendored in-tree, so `lib/` depends only on Dart SDK libraries; full SP 800-185 completion targets 0.6.0, with 0.7.0 spillover if needed, and is tracked in [doc/FIPS202_SP800185_RELEASE_GUIDE.md](doc/FIPS202_SP800185_RELEASE_GUIDE.md).
+  - **Zero dependencies.** No third-party packages at all. SHA3-224/256/384/512, SHAKE128/256, incremental SHAKE XOFs, and the SP 800-185 section 2.3 encodings are vendored in `lib/`. cSHAKE128/256 are in `lib/src/common/sp800_185.dart`. KMAC128/256 and KMACXOF128/256 are in `lib/src/common/kmac.dart`. TupleHash128/256 and TupleHashXOF128/256 are in `lib/src/common/tuplehash.dart`. ParallelHash128/256 and ParallelHashXOF128/256 are in `lib/src/common/parallelhash.dart`. The release target is 0.5.0 and is tracked in [doc/FIPS202_SP800185_RELEASE_GUIDE.md](doc/FIPS202_SP800185_RELEASE_GUIDE.md).
 
 ---
 
@@ -91,7 +93,7 @@ This implementation tracks [FIPS 203](https://csrc.nist.gov/pubs/fips/203/final)
 | **ML-KEM-768**  | **KAT pass** | **1000/1000 PASS**     | NIST Level 3 (AES-192) |
 | **ML-KEM-1024** | **KAT pass** | **1000/1000 PASS**     | NIST Level 5 (AES-256) |
 
-**Total checked-in vectors:** 3000/3000 pass locally as of June 3, 2026.
+**Total checked-in vectors:** 3000/3000 pass locally as of December 14, 2026.
 
 See [doc/MLKEM_TESTING.md](doc/MLKEM_TESTING.md) for the KAT file hashes, coverage boundaries, and release-gate commands.
 
@@ -362,9 +364,10 @@ ML-DSA uses a different ring from ML-KEM:
   unbounded XOF squeezing so the samplers do not exhaust fixed buffers.
 - **Signed-domain packing**: `packing.dart` handles public keys, secret keys,
   signatures, `t0/t1`, `z`, and sparse hints with FIPS 204-derived sizes.
-- **HashML-DSA pre-hash**: vendored SHA-256/384/512 are selected by level
-  (ML-DSA-44/65/87) and paired with the DER OID bytes required by FIPS 204
-  domain separation.
+- **HashML-DSA pre-hash**: every approved FIPS 204 pre-hash is selectable via
+  `MlDsaPreHash`. The default is the level-bound pre-hash (SHA-256 for
+  ML-DSA-44, SHA-384 for ML-DSA-65, SHA-512 for ML-DSA-87), using the vendored
+  SHA-2 and the DER OID bytes required by FIPS 204 domain separation.
 
 ### 5. SLH-DSA Hash-Based Architecture
 
@@ -399,7 +402,7 @@ arithmetic — so it diversifies against any future lattice cryptanalysis:
   $\eta \in \{2,3\}$.
 - **ML-DSA XOF/CRH**: SHAKE-128 for `ExpandA`; SHAKE-256 for `H`, `G`, `CRH`,
   bounded sampling, mask expansion, and challenge sampling.
-- **Vendored FIPS 202 foundation**: SHA3-224/256/384/512, SHAKE128/256, and incremental SHAKE XOFs are implemented in-tree (`lib/src/common/keccak.dart`) with **no third-party dependency**, using web-safe 32-bit lane arithmetic verified on the VM, `dart2js`, and `dart2wasm`. Full SP 800-185 work targets 0.6.0, with 0.7.0 spillover if needed, and is tracked in [doc/FIPS202_SP800185_RELEASE_GUIDE.md](doc/FIPS202_SP800185_RELEASE_GUIDE.md).
+- **Vendored FIPS 202 foundation**: SHA3-224/256/384/512, SHAKE128/256, and incremental SHAKE XOFs are in `lib/src/common/keccak.dart`. The official NIST lengths pass on the VM, Chrome, and dart2wasm. Encodings and cSHAKE128/256 are in `lib/src/common/sp800_185.dart`. KMAC128/256 and KMACXOF128/256 are in `lib/src/common/kmac.dart`. TupleHash128/256 and TupleHashXOF128/256 are in `lib/src/common/tuplehash.dart`. ParallelHash128/256 and ParallelHashXOF128/256 are in `lib/src/common/parallelhash.dart`. Target 0.5.0. See [doc/FIPS202_SP800185_RELEASE_GUIDE.md](doc/FIPS202_SP800185_RELEASE_GUIDE.md). Prose uses the standard `XOF` spelling; the Dart classes use `Xof` (for example `TupleHashXof128`).
 - **Vendored FIPS 180-4**: SHA-256/384/512 are implemented in-tree
   (`lib/src/common/sha2.dart`) for HashML-DSA pre-hashing, using 32-bit word
   pairs for SHA-384/512 portability across the VM and web compilers.
@@ -408,6 +411,7 @@ arithmetic — so it diversifies against any future lattice cryptanalysis:
 
 - **Implicit Rejection**: Implementation of the modified Fujisaki-Okamoto transform guarantees that invalid ciphertexts produce a pseudo-random shared secret (derived from internal secret $z$) rather than failing. This prevents chosen-ciphertext timing attacks.
 - **Branchless output selection**: ML-KEM decapsulation always computes both the re-encryption secret `K'` and the implicit-rejection secret `J(z‖c)` and selects between them with a branchless mask, so success vs. rejection does not leak through control flow. The mask is byte-exact on the VM, dart2js, and dart2wasm; this is not a formal constant-time guarantee.
+- **KMAC key and tag sizes**: use a key at least as long as the target security strength (`minimumRecommendedKeyBytes`: 16 for KMAC128, 32 for KMAC256) and a tag of at least `minimumRecommendedTagBytes` (8). `checked: true` enforces both. Short tags reduce online forgery resistance. KMAC is a MAC/PRF, not HMAC-SHA3.
 - **Best-effort zeroization**: secret intermediates are overwritten in `finally` blocks by an internal helper (`lib/src/common/zeroize.dart`). The helper is not part of the public API. It does not catch buffers the garbage collector already copied. See [doc/SECURITY_AUDIT.md](doc/SECURITY_AUDIT.md).
 - **ML-DSA norm checks**: `_normExceeds` scans all 256 coefficients with no
   early exit; residual branch-direction timing remains documented as
@@ -495,7 +499,7 @@ test/
 ├── hmac_test.dart                # 🔐 RFC 4231 HMAC-SHA-256/512
 ├── mgf1_test.dart                # 🎭 RFC 8017 MGF1-SHA-256/512
 ├── keccak_test.dart              # 🧱 FIPS 202 (SHA3/SHAKE) known-answer tests
-├── fips202_examples_test.dart    # 📚 Selected official FIPS 202 byte examples
+├── fips202_examples_test.dart    # 📚 Full FIPS 202 NIST corpus (VM, Chrome, dart2wasm)
 ├── roundtrip_test.dart           # 🔁 End-to-end KEM round-trip (runs on VM + web)
 ├── kem_validation_test.dart      # 🔎 Public key, secret key, and ciphertext checks
 ├── keygen_derivation_test.dart   # 🔑 G(d‖k) + matrix XOF-ordering unit tests
@@ -671,7 +675,7 @@ Add to `pubspec.yaml`:
 
 ```yaml
 dependencies:
-  pqcrypto: ^0.4.6
+  pqcrypto: ^0.5.0
 ```
 
 `pqcrypto` pulls in no third-party dependencies of its own.

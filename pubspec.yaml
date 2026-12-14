@@ -1,6 +1,6 @@
 name: pqcrypto
-description: Pure Dart post-quantum cryptography. Zero dependencies. ML-KEM, ML-DSA, and SLH-DSA with checked-in NIST vector evidence.
-version: 0.4.6
+description: Pure Dart post-quantum cryptography and SHA-3/SP 800-185. Zero dependencies. ML-KEM, ML-DSA, SLH-DSA, cSHAKE, KMAC, TupleHash, and ParallelHash with checked-in NIST vector evidence.
+version: 0.5.0
 homepage: https://turkananation.github.io/pqcrypto/
 repository: https://github.com/turkananation/pqcrypto
 documentation: https://turkananation.github.io/pqcrypto/

@@ -6,10 +6,12 @@ name: CI
 # are decomposed so failures and progress remain visible instead of being hidden
 # in one long-running `dart test` process.
 on:
+  # Branch pushes do not run CI: every change reaches develop or main through a
+  # pull request, which runs this workflow once. Tag pushes are the release
+  # gate. This avoids a second identical run when a branch is also a PR head.
   push:
-    branches:
-      - develop
-      - main
+    tags:
+      - 'v*'
   pull_request:
     branches:
       - develop
@@ -20,10 +22,11 @@ on:
 permissions:
   contents: read
 
-# If a newer commit is pushed to the same branch or PR head, cancel the older
-# run. `head_ref` makes same-branch PR and push events share a concurrency key.
+# Cancel an older run for the same PR or branch. PR runs key on the PR
+# number and push runs on the ref, so a push to a branch and a PR from
+# that branch do not cancel each other.
 concurrency:
-  group: ${{ github.workflow }}-${{ github.head_ref || github.ref_name }}
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -87,6 +90,54 @@ jobs:
         run: |
           /tmp/pqcrypto-slhdsa-bench-aot --parameter=sha2128f
           /tmp/pqcrypto-slhdsa-bench-aot --parameter=shake128f
+
+  acvp:
+    name: ACVP corpus execution
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    # Runs the checked-in NIST ACVP prompt/expectedResults pairs: the
+    # integrity/pairing test and the execution test. Counts for skipped
+    # cases are asserted inside the test and printed in the log.
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Dart SDK (stable)
+        uses: dart-lang/setup-dart@v1
+        with:
+          sdk: stable
+
+      - name: Install dependencies
+        run: dart pub get
+
+      - name: Check ACVP corpus integrity and pairing
+        run: dart test --concurrency=1 test/acvp_corpus_test.dart
+
+      - name: Execute ACVP cases
+        run: dart test --concurrency=1 test/acvp_execution_test.dart
+
+  acvp-diagnostic:
+    name: ACVP diagnostic (non-blocking)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    # Non-blocking by design: prints every case that disagrees with the NIST
+    # expected value so the PR log shows exactly which vectors do not follow
+    # their declared bit lengths. Never fails the workflow.
+    continue-on-error: true
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Dart SDK (stable)
+        uses: dart-lang/setup-dart@v1
+        with:
+          sdk: stable
+
+      - name: Install dependencies
+        run: dart pub get
+
+      - name: Report ACVP mismatches
+        run: dart run tool/acvp_diagnostic.dart
 
   slhdsa-acvp:
     name: SLH-DSA ACVP (${{ matrix.parameter }})

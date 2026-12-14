@@ -1,6 +1,6 @@
 # Universal Multi-Agent PQC Framework
 
-Last updated: 2026-06-16
+Last updated: 2026-12-14
 
 This document is the canonical project-level setup for using `pqcrypto` with
 multi-agent LLM workflows across Codex, Claude Code, and Antigravity. It is a
@@ -22,7 +22,7 @@ Use this framework only inside the current package boundary:
 
 | Area            | Contract                                                                                                   |
 | --------------- | ---------------------------------------------------------------------------------------------------------- |
-| Package         | `pqcrypto` 0.4.0, pure Dart, zero runtime dependencies.                                                    |
+| Package         | `pqcrypto` 0.5.0, pure Dart, zero runtime dependencies.                                                    |
 | ML-KEM          | ML-KEM-512/768/1024; checked-in KATs and native-provider interop evidence.                                 |
 | ML-DSA          | ML-DSA-44/65/87; byte-exact checked-in KAT corpus across raw/pure/hashed and deterministic/hedged signing. |
 | SLH-DSA         | All 12 FIPS 205 sets (SHAKE + SHA-2) shipped in 0.4.0; 1,248/1,248 official ACVP cases byte-exact.         |

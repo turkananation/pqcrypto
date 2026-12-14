@@ -8,9 +8,13 @@ documentation root [doc/](doc/).
 
 ## Current Truth
 
-- Package version: `0.4.6`.
-- Runtime dependencies: none. FIPS 202 SHA3/SHAKE and FIPS 180-4 SHA-2 are
-  vendored in `lib/src/common/`.
+- Package version: `0.5.0`.
+- Runtime dependencies: none. FIPS 202 SHA3/SHAKE, SP 800-185 derived functions, and
+  FIPS 180-4 SHA-2 are vendored in `lib/src/common/`.
+- FIPS 202 / SP 800-185: SHA3-224/256/384/512, SHAKE128/256, cSHAKE, KMAC/KMACXOF,
+  TupleHash/XOF, and ParallelHash/XOF are exported. The public API is byte-only;
+  NIST examples pass on the VM, dart2js, and dart2wasm. This is vector/regression
+  evidence, not a CMVP/FIPS 140 claim.
 - ML-KEM: supported for ML-KEM-512/768/1024 with checked-in KAT vectors,
   focused unit tests, web tests, and OpenSSL interop.
 - ML-DSA: FIPS 204-aligned for ML-DSA-44/65/87 and byte-exact against the
@@ -199,8 +203,6 @@ Open priorities:
 - Deeper side-channel review (per-iteration branch directions in `_normExceeds`
   and rejection loops remain a best-effort, not constant-time, posture in Dart).
 - KEM decapsulation output-selection review.
-- HashML-DSA currently exposes the level-bound SHA-2 pre-hash only; other
-  approved pre-hash functions (e.g. SHAKE) are not yet surfaced.
 
 ## Common Pitfalls
 

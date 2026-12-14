@@ -13,7 +13,7 @@ pass, it is marked as open or needs verification.
 | ML-KEM    | Supported surface with KAT, input-validation, Keccak, web, and OpenSSL/liboqs interop evidence. |
 | ML-DSA    | FIPS 204-aligned; byte-exact on the checked-in KAT corpus; best-effort hardening.               |
 | SLH-DSA   | FIPS 205-aligned (all 12 sets); external API shipped in 0.4.0; 1,248 ACVP cases complete.       |
-| Common    | Partial vendored FIPS 202 + FIPS 180-4 SHA-2; SP 800-185 planned; no runtime dependencies.      |
+| Common    | Vendored FIPS 202 and FIPS 180-4. SP 800-185 encodings only. No runtime dependencies. |
 | Package   | Not FIPS 140/CMVP validated (see FIPS_140_BOUNDARY.md); zero runtime deps.                      |
 
 ## Current Verification Snapshot
@@ -52,7 +52,7 @@ pass, it is marked as open or needs verification.
 | DSA-21  | Low      | HashML-DSA coverage   | Only the level-bound SHA-2 pre-hash is exposed.                            | Add SHAKE pre-hash paths if needed.                      |
 | DOC-01  | Medium   | Assurance wording     | Any broad "FIPS validated" claim exceeds the evidence.                     | Keep wording evidence-scoped.                            |
 | HASH-20 | Medium   | FIPS 202 completeness | Non-byte examples and complete official corpus coverage remain incomplete. | Complete FIPS 202 guide gates before broad SHA-3 claims. |
-| HASH-21 | Medium   | SP 800-185            | cSHAKE, KMAC, TupleHash, and ParallelHash are not implemented.             | Implement only behind NIST example-vector gates.         |
+| HASH-21 | Medium   | SP 800-185            | cSHAKE, KMAC, TupleHash, and ParallelHash match their NIST samples. | Keep claims on those samples. |
 
 DOC-01 detail: the acceptable/unacceptable wording list is in
 [FIPS_140_BOUNDARY.md](FIPS_140_BOUNDARY.md).
@@ -88,21 +88,21 @@ code changes.
 ## FIPS 202 / SP 800-185 Security Boundary
 
 Current FIPS 202 support is a shared primitive surface used by ML-KEM, ML-DSA,
-and SLH-DSA. It is not yet a complete standalone SHA-3 release surface.
-The planned completion work is controlled by
+and SLH-DSA. It is not a complete standalone SHA-3 release. The official
+example corpus, including non-byte messages, passes on the VM, Chrome, and
+dart2wasm. The public API
+accepts byte strings only. SP 800-185 encodings, cSHAKE128/256, KMAC/KMACXOF,
+TupleHash/TupleHashXOF, and ParallelHash/ParallelHashXOF are tested.
+Completion is controlled by
 [FIPS202_SP800185_RELEASE_GUIDE.md](FIPS202_SP800185_RELEASE_GUIDE.md).
 
-Security controls to verify before expanding public claims:
+Security controls before any broader public claim:
 
-- The complete FIPS 202 example corpus, including non-byte cases, must be
-  covered or explicitly scoped before broad FIPS 202 claims.
-- FIPS 202 tests must continue to cover rates, capacities, suffixes, Keccak
-  constants, and official byte/non-byte examples.
-- SP 800-185 encodings must be tested before cSHAKE, KMAC, TupleHash, or
-  ParallelHash are built on them.
-- KMAC API docs must warn about key length and tag length selection.
-- Byte-only public API limitations must be explicit if non-byte bit-string
-  inputs remain test-only.
+- Keep the FIPS 202 corpus green on the VM, Chrome, and dart2wasm.
+- Keep rate, capacity, suffix, and Keccak constant tests.
+- Keep the encoding tests green before cSHAKE, KMAC, TupleHash, or ParallelHash.
+- KMAC API docs must warn about key length and tag length when KMAC exists.
+- The public API stays byte-only unless a bit-string API is added on purpose.
 - No hard constant-time or hard memory-erasure guarantee may be made for Dart.
 
 ## ML-DSA Security Boundary
@@ -143,8 +143,8 @@ byte-exact. Hedged signing, explicit deterministic signing, context/pre-hash
 domain separation, total verification, slow-set opt-in, and optional
 verify-after-sign have focused regressions.
 BUFF/performance guidance and per-target benchmark baselines are published.
-The decomposed VM matrix and both web compiler suites are green. Cutting the
-release branch, tag, and publication remain maintainer actions.
+The decomposed VM matrix and both web compiler suites are green. 0.4.0 was
+tagged and published. The current package is 0.4.5.
 
 | ID     | Severity | Area                    | Status and residual                                                                                                                   |
 | ------ | -------- | ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |

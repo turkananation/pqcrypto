@@ -6,10 +6,6 @@ name: Interop (OpenSSL and liboqs)
 # Provider builds are pinned and cached because GitHub-hosted runners do not
 # ship the required OpenSSL/liboqs versions.
 on:
-  push:
-    branches:
-      - develop
-      - main
   pull_request:
     branches:
       - develop
@@ -20,7 +16,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.head_ref || github.ref_name }}
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
 
 env:
