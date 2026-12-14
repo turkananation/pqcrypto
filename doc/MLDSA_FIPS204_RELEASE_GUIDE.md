@@ -1,6 +1,6 @@
 # ML-DSA FIPS 204 Compliance and Release Guide
 
-Last updated: 2026-06-05
+Last updated: 2026-12-14
 
 This is the engineering guide for completing, validating, and releasing
 `pqcrypto`'s ML-DSA implementation. It is based on the official NIST FIPS 204
@@ -136,7 +136,10 @@ Code cleanup:
 - Add a single source of truth for parameter-derived sizes and use it in tests,
   packing, public input validation, and docs.
 
-## Current Repository Gap Analysis
+## Gap Analysis (historical, pre-release)
+
+The "Current state" column records the state before the 0.5.0 release. All
+rows are resolved.
 
 | Area                    | Current state                                                                | Required state                                                                                       |
 | ----------------------- | ---------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
@@ -145,7 +148,7 @@ Code cleanup:
 | Signing randomness      | `sign` defaults to all-zero `rnd`, making deterministic signing the default. | Hedged signing is default; deterministic signing is explicit and discouraged for side-channel risks. |
 | Context string          | Public API does not expose FIPS 204 `ctx`.                                   | `ctx` is supported, defaults to empty, and rejects length greater than 255 bytes.                    |
 | Message formatting      | `mu` is computed from direct `tr` plus message bytes.                        | External ML-DSA formats domain byte, context length, context, and message before internal signing.   |
-| HashML-DSA              | Not implemented.                                                             | Add or explicitly defer; broad FIPS 204 support requires HashML-DSA APIs and tests.                  |
+| HashML-DSA              | Implemented for every approved pre-hash (FIPS 204 Table 2) via `MlDsaPreHash`. | Done. |
 | Length checks           | `unpackPK` throws on bad pk; `unpackSig` may sublist before explicit checks. | Verify returns `false` for wrong pk/sig lengths before decoding.                                     |
 | Packing signed values   | `bitUnpack` and `bitUnpackZ` normalize negatives into `[0, q-1]`.            | Preserve signed coefficient ranges where FIPS requires centered values.                              |
 | Current test failures   | Packing and `ExpandS` tests fail; KAT debug path fails.                      | Full VM suite green before release.                                                                  |

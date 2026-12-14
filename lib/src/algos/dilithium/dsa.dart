@@ -8,6 +8,7 @@ import 'ntt.dart';
 import 'reduce.dart';
 import 'rounding.dart';
 import 'packing.dart';
+import 'pre_hash.dart';
 
 /// FIPS 204 (ML-DSA) Module-Lattice Digital Signature Algorithm.
 ///
@@ -221,6 +222,7 @@ class MlDsa {
     Uint8List sk,
     Uint8List m,
     DilithiumParams params, {
+    MlDsaPreHash? preHash,
     Uint8List? ctx,
     Uint8List? rnd,
   }) {
@@ -232,7 +234,7 @@ class MlDsa {
       throw ArgumentError('rnd must be 32 bytes');
     }
     final hedge = rnd ?? _randomBytes(32);
-    final ph = _preHash(m, params);
+    final ph = _preHash(m, params, preHash);
     final mPrime = _formatMessage(0x01, ctx, ph.$2, ph.$1);
     try {
       return signInternal(sk, mPrime, params, rnd: hedge);
@@ -519,11 +521,12 @@ class MlDsa {
     Uint8List m,
     Uint8List sig,
     DilithiumParams params, {
+    MlDsaPreHash? preHash,
     Uint8List? ctx,
   }) {
     ctx ??= _emptyCtx;
     if (ctx.length > 255) return false;
-    final ph = _preHash(m, params);
+    final ph = _preHash(m, params, preHash);
     final mPrime = _formatMessage(0x01, ctx, ph.$2, ph.$1);
     return verifyInternal(pk, mPrime, sig, params);
   }
@@ -693,8 +696,12 @@ class MlDsa {
 
   /// Returns `(DER(OID), PH(M))` for the HashML-DSA pre-hash bound to this
   /// security level (FIPS 204 §5.4): SHA-256 (44), SHA-384 (65), SHA-512 (87).
-  static (Uint8List, Uint8List) _preHash(Uint8List m, DilithiumParams params) {
-    return DilithiumSymmetric.preHash(m, params.cTildeSize);
+  static (Uint8List, Uint8List) _preHash(
+    Uint8List m,
+    DilithiumParams params, [
+    MlDsaPreHash? selected,
+  ]) {
+    return DilithiumSymmetric.preHash(m, params.cTildeSize, selected);
   }
 
   /// Infinity-norm bound check: returns `true` iff some coefficient's centered

@@ -83,7 +83,7 @@ New here? Read [Installation](Installation) → [Quickstart](Quickstart) →
 
 | Area          | State                                                             |
 | ------------- | ----------------------------------------------------------------- |
-| Version       | 0.4.0                                                             |
+| Version       | 0.5.0                                                             |
 | Dependencies  | Zero runtime dependencies (pure Dart)                             |
 | ML-KEM        | 512 / 768 / 1024 — byte-exact KATs + OpenSSL interop A–G          |
 | ML-DSA        | 44 / 65 / 87 — byte-exact KATs (raw/pure/hashed × det/hedged)     |

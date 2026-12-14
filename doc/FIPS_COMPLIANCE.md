@@ -1,6 +1,6 @@
 # FIPS Evidence and Claim Boundary
 
-Last updated: 2026-06-16
+Last updated: 2026-12-14
 
 This document records standards alignment evidence for the current repository.
 It is not a CMVP/FIPS 140 validation certificate, and it must not be cited as

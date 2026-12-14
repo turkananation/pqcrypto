@@ -1,17 +1,17 @@
 # Security Policy
 
 `pqcrypto` is a pure Dart post-quantum cryptography library (ML-KEM / FIPS 203,
-ML-DSA / FIPS 204, and SLH-DSA / FIPS 205). Because it implements cryptographic
+ML-DSA / FIPS 204, SLH-DSA / FIPS 205, and SHA-3 / SP 800-185). Because it implements cryptographic
 primitives, we take correctness and disclosure seriously and welcome reports.
 
 ## Supported Versions
 
 | Version | Supported            |
 | ------- | -------------------- |
-| 0.4.x   | Yes — security fixes |
-| < 0.4.0 | No — please upgrade  |
+| 0.5.x   | Yes — security fixes |
+| < 0.5.0 | No — please upgrade  |
 
-Only the latest published `0.4.x` line receives security fixes. Security fixes
+Only the latest published `0.5.x` line receives security fixes. Security fixes
 are prepared on a private advisory branch, released from `main`, and merged
 back into `develop`.
 

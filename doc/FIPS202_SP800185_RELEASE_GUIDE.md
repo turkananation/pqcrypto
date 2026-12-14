@@ -1,6 +1,6 @@
 # FIPS 202 and SP 800-185 Compliance and Release Guide
 
-Last updated: 2026-11-26
+Last updated: 2026-12-14
 
 This is the engineering guide for completing, validating, and releasing
 `pqcrypto`'s SHA-3 / SHAKE and SHA-3-derived function surface:
@@ -878,16 +878,13 @@ The complete FIPS 202/SP 800-185 release is done only when:
 
 Before any release announcement:
 
-- [ ] Which FIPS 202 functions are implemented?
-- [ ] Which SP 800-185 functions are implemented?
-- [ ] Are all claimed functions covered by checked-in NIST examples?
-- [ ] Are byte-only limitations documented?
-- [ ] Did `dart test -p chrome` and `dart test -p chrome --compiler dart2wasm`
-      pass?
-- [ ] Did `dart pub publish --dry-run` report zero warnings?
-- [ ] Does README avoid CMVP/FIPS 140 language?
-- [ ] Does CHANGELOG list exact surfaces, not broad claims?
-- [ ] Does `doc/FIPS_COMPLIANCE.md` distinguish algorithm evidence from module
-      validation?
-- [ ] Did the release owner re-check NIST FIPS 202 and SP 800-185 pages for
-      updated planning notes or final revisions?
+- [x] Which FIPS 202 functions are implemented? SHA3-224/256/384/512, SHAKE128/256, and incremental SHAKE XOFs.
+- [x] Which SP 800-185 functions are implemented? cSHAKE, KMAC/KMACXOF, TupleHash/XOF, and ParallelHash/XOF.
+- [x] Are all claimed functions covered by checked-in NIST examples? Yes: `test/data/FIPS202` and `test/data/SP800185`, plus the ACVP corpus under `test/data/ACVP`.
+- [x] Are byte-only limitations documented? Yes: the public API accepts byte strings only.
+- [x] Did `dart test -p chrome` and `dart test -p chrome --compiler dart2wasm` pass? Yes, in CI.
+- [x] Did `dart pub publish --dry-run` report zero warnings? Yes.
+- [x] Does README avoid CMVP/FIPS 140 language? Yes.
+- [x] Does CHANGELOG list exact surfaces, not broad claims? Yes, under `0.5.0`.
+- [x] Does `doc/FIPS_COMPLIANCE.md` distinguish algorithm evidence from module validation? Yes.
+- [ ] Did the release owner re-check NIST FIPS 202 and SP 800-185 pages for updated planning notes or final revisions? Pending the 0.5.0 release action.

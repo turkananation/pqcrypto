@@ -1,8 +1,8 @@
 import 'dart:typed_data';
 
 import '../../common/shake.dart';
-import '../../common/sha2.dart';
 import 'poly.dart';
+import 'pre_hash.dart';
 import 'params.dart';
 import 'packing.dart';
 
@@ -23,65 +23,31 @@ class DilithiumSymmetric {
 
   /// HashML-DSA pre-hash (FIPS 204 §5.4).
   ///
-  /// Returns `(DER(OID), PH(M))` for the approved pre-hash bound to the
-  /// security level (selected by [cTildeSize] = lambda/4):
-  /// SHA-256 (ML-DSA-44), SHA-384 (ML-DSA-65), SHA-512 (ML-DSA-87).
-  static (Uint8List, Uint8List) preHash(Uint8List m, int cTildeSize) {
-    switch (cTildeSize) {
-      case 32: // ML-DSA-44 -> SHA-256, OID 2.16.840.1.101.3.4.2.1
-        return (
-          Uint8List.fromList(const [
-            0x06,
-            0x09,
-            0x60,
-            0x86,
-            0x48,
-            0x01,
-            0x65,
-            0x03,
-            0x04,
-            0x02,
-            0x01,
-          ]),
-          sha256(m),
-        );
-      case 48: // ML-DSA-65 -> SHA-384, OID 2.16.840.1.101.3.4.2.2
-        return (
-          Uint8List.fromList(const [
-            0x06,
-            0x09,
-            0x60,
-            0x86,
-            0x48,
-            0x01,
-            0x65,
-            0x03,
-            0x04,
-            0x02,
-            0x02,
-          ]),
-          sha384(m),
-        );
-      case 64: // ML-DSA-87 -> SHA-512, OID 2.16.840.1.101.3.4.2.3
-        return (
-          Uint8List.fromList(const [
-            0x06,
-            0x09,
-            0x60,
-            0x86,
-            0x48,
-            0x01,
-            0x65,
-            0x03,
-            0x04,
-            0x02,
-            0x03,
-          ]),
-          sha512(m),
-        );
-      default:
-        throw ArgumentError('Unsupported cTildeSize: $cTildeSize');
-    }
+  /// Returns `(DER(OID), PH(M))`. [selected] chooses the approved pre-hash;
+  /// when omitted, the pre-hash bound to the security level is used
+  /// (SHA-256 for ML-DSA-44, SHA-384 for ML-DSA-65, SHA-512 for ML-DSA-87,
+  /// selected by [cTildeSize] = lambda/4).
+  static (Uint8List, Uint8List) preHash(
+    Uint8List m,
+    int cTildeSize, [
+    MlDsaPreHash? selected,
+  ]) {
+    final preHash = selected ?? levelBoundPreHash(cTildeSize);
+    return (preHash.oid, preHash.digest(m));
+  }
+
+  /// The pre-hash bound to a parameter set by FIPS 204.
+  static MlDsaPreHash levelBoundPreHash(int cTildeSize) {
+    return switch (cTildeSize) {
+      32 => MlDsaPreHash.sha256,
+      48 => MlDsaPreHash.sha384,
+      64 => MlDsaPreHash.sha512,
+      _ => throw ArgumentError.value(
+        cTildeSize,
+        'cTildeSize',
+        'no level-bound pre-hash',
+      ),
+    };
   }
 
   /// ExpandA(rho) -> Matrix A (k x l) of DilithiumPoly in NTT domain.

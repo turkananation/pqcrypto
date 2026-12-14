@@ -7,11 +7,11 @@
 /// Coverage and boundaries:
 ///
 /// - ML-KEM: keyGen, encapsulation, decapsulation, and the key-check groups.
-/// - ML-DSA: keyGen, external pure sign/verify, and HashML-DSA only where the
-///   ACVP `hashAlg` is the level-bound SHA-2 pre-hash this package exposes.
-///   The ACVP internal interface is at the `mu` boundary, which the public
-///   `signInternal`/`verifyInternal` (they take the formatted message `M'`)
-///   cannot express, so those cases are counted and skipped.
+/// - ML-DSA: keyGen, external pure sign/verify, and HashML-DSA for every
+///   approved pre-hash in FIPS 204 Table 2. The ACVP internal interface is at
+///   the `mu` boundary, which the public `signInternal`/`verifyInternal` (they
+///   take the formatted message `M'`) cannot express, so those cases are
+///   counted and skipped.
 /// - cSHAKE/KMAC/TupleHash/ParallelHash: ACVP mixes byte and bit lengths.
 ///   The public API is byte-only, so bit-length cases run against the shared
 ///   sponge (`fips202AbsorbBits`) with the SP 800-185 bit-string
@@ -188,12 +188,20 @@ DilithiumParams _dsaParamsFor(String parameterSet) => switch (parameterSet) {
   _ => throw ArgumentError('unknown parameter set $parameterSet'),
 };
 
-/// The level-bound SHA-2 pre-hash `MlDsa.hashSign`/`hashVerify` expose.
-String _levelBoundPreHash(String parameterSet) => switch (parameterSet) {
-  'ML-DSA-44' => 'SHA2-256',
-  'ML-DSA-65' => 'SHA2-384',
-  'ML-DSA-87' => 'SHA2-512',
-  _ => throw ArgumentError('unknown parameter set $parameterSet'),
+MlDsaPreHash _preHashFor(String hashAlg) => switch (hashAlg) {
+  'SHA2-224' => MlDsaPreHash.sha224,
+  'SHA2-256' => MlDsaPreHash.sha256,
+  'SHA2-384' => MlDsaPreHash.sha384,
+  'SHA2-512' => MlDsaPreHash.sha512,
+  'SHA2-512/224' => MlDsaPreHash.sha512224,
+  'SHA2-512/256' => MlDsaPreHash.sha512256,
+  'SHA3-224' => MlDsaPreHash.sha3224,
+  'SHA3-256' => MlDsaPreHash.sha3256,
+  'SHA3-384' => MlDsaPreHash.sha3384,
+  'SHA3-512' => MlDsaPreHash.sha3512,
+  'SHAKE-128' => MlDsaPreHash.shake128,
+  'SHAKE-256' => MlDsaPreHash.shake256,
+  _ => throw ArgumentError('unknown ACVP hashAlg $hashAlg'),
 };
 
 void main() {
@@ -337,7 +345,6 @@ void main() {
       var pure = 0;
       var preHash = 0;
       var internalSkipped = 0;
-      var preHashSkipped = 0;
       final promptGroups = _groups(prompt);
       final resultGroups = _groups(results);
       for (var i = 0; i < promptGroups.length; i++) {
@@ -363,19 +370,24 @@ void main() {
           final rnd = t['rnd'] == null ? null : _hex(t['rnd'] as String);
           late final Uint8List signature;
           if (group['preHash'] == 'preHash') {
-            if ((t['hashAlg'] as String) != _levelBoundPreHash(parameterSet)) {
-              preHashSkipped++;
-              continue;
-            }
+            final selected = _preHashFor(t['hashAlg'] as String);
             signature = deterministic!
                 ? MlDsa.hashSign(
                     sk,
                     message,
                     params,
+                    preHash: selected,
                     ctx: ctx,
                     rnd: Uint8List(32),
                   )
-                : MlDsa.hashSign(sk, message, params, ctx: ctx, rnd: rnd);
+                : MlDsa.hashSign(
+                    sk,
+                    message,
+                    params,
+                    preHash: selected,
+                    ctx: ctx,
+                    rnd: rnd,
+                  );
             preHash++;
           } else {
             signature = deterministic!
@@ -387,9 +399,8 @@ void main() {
         }
       }
       expect(pure, 90);
-      expect(preHash, 8);
+      expect(preHash, 90);
       expect(internalSkipped, 180);
-      expect(preHashSkipped, 82);
     });
 
     test('sigVer matches for external pure and level-bound pre-hash', () {
@@ -398,7 +409,6 @@ void main() {
       var pure = 0;
       var preHash = 0;
       var internalSkipped = 0;
-      var preHashSkipped = 0;
       final promptGroups = _groups(prompt);
       final resultGroups = _groups(results);
       for (var i = 0; i < promptGroups.length; i++) {
@@ -421,15 +431,12 @@ void main() {
           final ctx = _hex(t['context'] as String? ?? '');
           late final bool accepted;
           if (group['preHash'] == 'preHash') {
-            if ((t['hashAlg'] as String) != _levelBoundPreHash(parameterSet)) {
-              preHashSkipped++;
-              continue;
-            }
             accepted = MlDsa.hashVerify(
               pk,
               message,
               signature,
               params,
+              preHash: _preHashFor(t['hashAlg'] as String),
               ctx: ctx,
             );
             preHash++;
@@ -441,9 +448,8 @@ void main() {
         }
       }
       expect(pure, 45);
-      expect(preHash, 4);
+      expect(preHash, 45);
       expect(internalSkipped, 90);
-      expect(preHashSkipped, 41);
     });
   });
 
