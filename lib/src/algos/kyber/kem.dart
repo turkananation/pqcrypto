@@ -160,15 +160,18 @@ class KyberKem {
 
       // 6. Constant-time select: out = (c == c') ? K' : K_bar.
       // diff is the OR of byte/length differences, so diff == 0 iff the
-      // ciphertexts match. eqMask = 0xFF when equal, 0x00 otherwise; the mask
-      // construction is robust to non-zero diff values larger than one byte.
+      // ciphertexts match. `(diff - 1)` is -1 only when diff == 0, so `>> 31`
+      // is the all-ones sign mask on the VM and dart2js. Do not use
+      // `(diff | -diff) >> 31`: dart2js yields an unsigned 32-bit value for
+      // the OR, so the shift gives 1 instead of -1 and the select leaks
+      // 7 bits per byte of K'.
       int diff = 0;
       final n = ct.length < cPrime.length ? ct.length : cPrime.length;
       for (int i = 0; i < n; i++) {
         diff |= ct[i] ^ cPrime[i];
       }
       diff |= ct.length ^ cPrime.length;
-      final eqMask = (((diff | -diff) >> 31) & 0xFF) ^ 0xFF;
+      final eqMask = ((diff - 1) >> 31) & 0xFF;
       final neMask = eqMask ^ 0xFF;
 
       final out = Uint8List(32);

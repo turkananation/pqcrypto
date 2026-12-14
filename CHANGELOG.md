@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.4.6
+
+### Security
+
+- Fixed GHSA-r683-c652-7385: under `dart2js` (including Flutter web), an
+  invalid ciphertext made `KyberKem.decapsulate` return
+  `(K' & 0xFE) | (K_bar & 0x01)` instead of the FIPS 203 implicit-rejection
+  secret `K_bar`, exposing 7 bits per byte of the real shared secret `K'`.
+  The branchless select now uses an arithmetic sign mask that is exact on the
+  VM, `dart2js`, and `dart2wasm`. The VM, AOT, and `dart2wasm` were not
+  affected. Reported by [tomelet-app](https://github.com/tomelet-app).
+- Added `test/kem_implicit_rejection_test.dart`, which checks
+  `decapsulate(sk, c') == J(z || c')` for all three parameter sets on the VM,
+  `dart2js`, and `dart2wasm`.
+
 ## 0.4.5
 
 ### Security

@@ -1,6 +1,6 @@
 # ML-KEM Testing and Validation Policy
 
-Last updated: 2026-06-03
+Last updated: 2026-12-14
 
 This repository uses the checked-in files under `test/data` as its ML-KEM KAT corpus. The test runner must read only this repository-local corpus.
 
@@ -49,7 +49,8 @@ It verifies:
   (SHA3-224/256/384/512, SHAKE128/256) against published NIST known-answer
   values, including multi-block messages, parameter-table coverage, and the
   SHAKE stream-prefix property.
-- `test/roundtrip_test.dart` checks end-to-end keygen → encaps → decaps shared-secret agreement (and implicit rejection of a tampered ciphertext) for all three parameter sets, with no `dart:io`, so it runs on the web compilers too.
+- `test/roundtrip_test.dart` checks end-to-end keygen → encaps → decaps shared-secret agreement, and that a tampered ciphertext does not reproduce the valid shared secret, for all three parameter sets. It has no `dart:io`, so it runs on the web compilers too. This is a smoke check, not an exact implicit-rejection check.
+- `test/kem_implicit_rejection_test.dart` pins the exact FIPS 203 implicit-rejection value `decapsulate(sk, c') == J(z || c')` for ML-KEM-512/768/1024. It is portable and runs on the VM, `dart2js`, and `dart2wasm`. It is the regression gate for GHSA-r683-c652-7385, where `dart2js` returned `(K' & 0xFE) | (K_bar & 0x01)` for an invalid ciphertext instead of `K_bar`.
 
 ## Platform coverage
 
@@ -58,7 +59,7 @@ The library is pure Dart with **no third-party dependencies** (FIPS 202 is vendo
 - VM — the full suite, including the file-based KAT corpus.
 - `dart2js` and `dart2wasm` (headless Chrome) — every test except the `@TestOn('vm')` KAT-file reader, which needs `dart:io`.
 
-The file-based KAT test is the strongest conformance check but runs VM-only; `test/roundtrip_test.dart` and `test/keccak_test.dart` are the always-portable gate that catches platform-specific arithmetic defects on the web.
+The file-based KAT test is the strongest conformance check but runs VM-only; `test/kem_implicit_rejection_test.dart`, `test/roundtrip_test.dart`, and `test/keccak_test.dart` are the always-portable gates that catch platform-specific arithmetic defects on the web. The exact-value implicit-rejection test is required because the earlier roundtrip smoke check accepted any output that differed from the valid secret, so it did not detect the `dart2js` leak.
 
 ## Release Gate
 
