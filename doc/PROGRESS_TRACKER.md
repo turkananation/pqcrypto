@@ -38,7 +38,7 @@ claim boundary for both algorithms.
 | Maintain current FIPS 202 vendored Keccak tests.   | Open   | `dart test test/keccak_test.dart`.                                                   |
 | Maintain input-validation regressions.             | Open   | `dart test test/kem_validation_test.dart`.                                           |
 | Maintain native interop for ML-KEM/ML-DSA/SLH-DSA. | Open   | `tool/openssl_interop` with OpenSSL 4.0.1; `tool/liboqs_interop` with liboqs 0.15.0. |
-| Add constant-time output select in decaps.         | Done   | Branchless select; ML-KEM KAT corpus remains byte-exact.                             |
+| Add branchless output select in decaps.            | Done   | Branchless select; ML-KEM KAT corpus remains byte-exact.                             |
 | Avoid per-call `Random.secure()` construction.     | Done   | Cached `_secureRng` in KEM.                                                          |
 
 ## Phase 2 - ML-DSA Correctness and Validation
