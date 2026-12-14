@@ -364,9 +364,10 @@ ML-DSA uses a different ring from ML-KEM:
   unbounded XOF squeezing so the samplers do not exhaust fixed buffers.
 - **Signed-domain packing**: `packing.dart` handles public keys, secret keys,
   signatures, `t0/t1`, `z`, and sparse hints with FIPS 204-derived sizes.
-- **HashML-DSA pre-hash**: vendored SHA-256/384/512 are selected by level
-  (ML-DSA-44/65/87) and paired with the DER OID bytes required by FIPS 204
-  domain separation.
+- **HashML-DSA pre-hash**: every approved FIPS 204 pre-hash is selectable via
+  `MlDsaPreHash`. The default is the level-bound pre-hash (SHA-256 for
+  ML-DSA-44, SHA-384 for ML-DSA-65, SHA-512 for ML-DSA-87), using the vendored
+  SHA-2 and the DER OID bytes required by FIPS 204 domain separation.
 
 ### 5. SLH-DSA Hash-Based Architecture
 

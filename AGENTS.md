@@ -203,8 +203,6 @@ Open priorities:
 - Deeper side-channel review (per-iteration branch directions in `_normExceeds`
   and rejection loops remain a best-effort, not constant-time, posture in Dart).
 - KEM decapsulation output-selection review.
-- HashML-DSA currently exposes the level-bound SHA-2 pre-hash only; other
-  approved pre-hash functions (e.g. SHAKE) are not yet surfaced.
 
 ## Common Pitfalls
 

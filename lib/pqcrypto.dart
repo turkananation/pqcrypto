@@ -62,6 +62,7 @@ export 'src/algos/kyber/params.dart' show KyberParams;
 
 // ML-DSA (FIPS 204)
 export 'src/algos/dilithium/dsa.dart' show MlDsa;
+export 'src/algos/dilithium/pre_hash.dart' show MlDsaPreHash;
 export 'src/algos/dilithium/params.dart'
     show DilithiumParams, DilithiumParameter;
 
