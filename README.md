@@ -27,13 +27,15 @@
 
 **pqcrypto** is a pure Dart library implementing Post-Quantum Cryptography (PQC) algorithms, targeting compatibility with Flutter and the Dart web ecosystem.
 
-The `0.4.0` package provides a **FIPS 203-aligned implementation of ML-KEM
+The `0.5.0` package provides a **FIPS 203-aligned implementation of ML-KEM
 (Kyber)**, a **FIPS 204-aligned implementation of ML-DSA (Dilithium)**, and a
 **FIPS 205-aligned implementation of SLH-DSA (SPHINCS+) across all 12 parameter
 sets** — each with checked-in known-answer / ACVP vectors and focused unit
 coverage. SLH-DSA covers both hash families (SHAKE and SHA-2) over 128/192/256
 and the small/fast (`s`/`f`) variants, and is byte-exact on the 1,248 official
-NIST ACVP sample cases.
+NIST ACVP sample cases. It also exports the FIPS 202 SHA-3/SHAKE family and
+the SP 800-185 derived functions (cSHAKE, KMAC, TupleHash, ParallelHash),
+with checked-in NIST examples.
 
 Native-provider tooling cross-checks the delivered primitives against OpenSSL
 and liboqs without changing the runtime package boundary: ML-KEM has the A-G
@@ -91,7 +93,7 @@ This implementation tracks [FIPS 203](https://csrc.nist.gov/pubs/fips/203/final)
 | **ML-KEM-768**  | **KAT pass** | **1000/1000 PASS**     | NIST Level 3 (AES-192) |
 | **ML-KEM-1024** | **KAT pass** | **1000/1000 PASS**     | NIST Level 5 (AES-256) |
 
-**Total checked-in vectors:** 3000/3000 pass locally as of June 3, 2026.
+**Total checked-in vectors:** 3000/3000 pass locally as of December 14, 2026.
 
 See [doc/MLKEM_TESTING.md](doc/MLKEM_TESTING.md) for the KAT file hashes, coverage boundaries, and release-gate commands.
 
@@ -399,7 +401,7 @@ arithmetic — so it diversifies against any future lattice cryptanalysis:
   $\eta \in \{2,3\}$.
 - **ML-DSA XOF/CRH**: SHAKE-128 for `ExpandA`; SHAKE-256 for `H`, `G`, `CRH`,
   bounded sampling, mask expansion, and challenge sampling.
-- **Vendored FIPS 202 foundation**: SHA3-224/256/384/512, SHAKE128/256, and incremental SHAKE XOFs are in `lib/src/common/keccak.dart`. The official NIST lengths pass on the VM, Chrome, and dart2wasm. Encodings and cSHAKE128/256 are in `lib/src/common/sp800_185.dart`. KMAC128/256 and KMACXOF128/256 are in `lib/src/common/kmac.dart`. TupleHash128/256 and TupleHashXOF128/256 are in `lib/src/common/tuplehash.dart`. ParallelHash128/256 and ParallelHashXOF128/256 are in `lib/src/common/parallelhash.dart`. Target 0.5.0. See [doc/FIPS202_SP800185_RELEASE_GUIDE.md](doc/FIPS202_SP800185_RELEASE_GUIDE.md).
+- **Vendored FIPS 202 foundation**: SHA3-224/256/384/512, SHAKE128/256, and incremental SHAKE XOFs are in `lib/src/common/keccak.dart`. The official NIST lengths pass on the VM, Chrome, and dart2wasm. Encodings and cSHAKE128/256 are in `lib/src/common/sp800_185.dart`. KMAC128/256 and KMACXOF128/256 are in `lib/src/common/kmac.dart`. TupleHash128/256 and TupleHashXOF128/256 are in `lib/src/common/tuplehash.dart`. ParallelHash128/256 and ParallelHashXOF128/256 are in `lib/src/common/parallelhash.dart`. Target 0.5.0. See [doc/FIPS202_SP800185_RELEASE_GUIDE.md](doc/FIPS202_SP800185_RELEASE_GUIDE.md). Prose uses the standard `XOF` spelling; the Dart classes use `Xof` (for example `TupleHashXof128`).
 - **Vendored FIPS 180-4**: SHA-256/384/512 are implemented in-tree
   (`lib/src/common/sha2.dart`) for HashML-DSA pre-hashing, using 32-bit word
   pairs for SHA-384/512 portability across the VM and web compilers.

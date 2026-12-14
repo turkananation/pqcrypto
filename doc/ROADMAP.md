@@ -1,6 +1,6 @@
 # Release Roadmap
 
-Last updated: 2026-11-26
+Last updated: 2026-12-14
 
 The roadmap starts from the `0.4.0` release: ML-KEM (FIPS 203) and ML-DSA
 (FIPS 204) are byte-exact against their checked-in KAT corpora, and SLH-DSA

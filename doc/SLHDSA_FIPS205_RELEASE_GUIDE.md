@@ -1,6 +1,6 @@
 # SLH-DSA FIPS 205 Compliance and Release Guide
 
-Last updated: 2026-06-16
+Last updated: 2026-12-14
 
 This is the engineering guide for designing, implementing, validating, and
 releasing `pqcrypto`'s SLH-DSA (Stateless Hash-Based Digital Signature
@@ -45,7 +45,7 @@ for all 12 sets, published SHAKE single-sample VM/dart2js/dart2wasm baselines,
 and OpenSSL 4.0.1 plus liboqs 0.15.0 cross-verification are complete locally.
 The decomposed VM matrix, both web compiler suites, native-provider suites, and
 package publish dry-run are green. CI has run on GitHub. v0.4.0 was tagged
-and published. The current package is 0.4.5.
+and published. The current package is 0.5.0.
 
 What already exists and is reused: the vendored Keccak in
 `lib/src/common/keccak.dart` (`KeccakXof`, `shake256`, `sha3256`/`sha3512`), the
@@ -789,7 +789,7 @@ sets; negative tests green.
   AI-discovery files, and agent rules present all 12 SLH-DSA sets as a released
   0.4.0 algorithm alongside ML-KEM and ML-DSA.
 - Release controls completed: v0.4.0 was tagged and published. The current
-  package is 0.4.5.
+  package is 0.5.0.
 
 Exit gate: full platform matrix green; `dart pub publish --dry-run` clean; all
 12 sets (SHAKE and SHA-2) ship in 0.4.0.
@@ -898,7 +898,7 @@ Residual / deferred (do not block KAT conformance; track in
   secret-dependent timing surface is small, but not formally zero.
 - Zeroization is best-effort under Dart GC, not hard memory erasure.
 - A CMVP/FIPS 140 module validation is out of scope and not claimed.
-- v0.4.0 was tagged and published. The current package is 0.4.5.
+- v0.4.0 was tagged and published. The current package is 0.5.0.
 
 ## Appendix A - Differences From the SPHINCS+ Submission
 

@@ -1,10 +1,10 @@
 # pqcrypto Architecture
 
-Last updated: 2026-11-26
+Last updated: 2026-12-14
 
 `pqcrypto` is a pure Dart post-quantum cryptography package with three delivered
 algorithm families: ML-KEM (FIPS 203), ML-DSA (FIPS 204), and SLH-DSA
-(FIPS 205). The current package is `0.4.5`. ML-KEM and ML-DSA are byte-exact
+(FIPS 205). The current package is `0.5.0`. ML-KEM and ML-DSA are byte-exact
 against their checked-in NIST KAT corpora; SLH-DSA is byte-exact on the
 checked-in 1,248-case official NIST ACVP sample corpus across all 12 SHA2/SHAKE
 parameter sets. Native OpenSSL/liboqs interop lives under `tool/` and remains
