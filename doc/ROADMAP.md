@@ -145,19 +145,19 @@ GitHub milestone: **v0.6.0 - FIPS 202 and SP 800-185**. Spillover milestone: **v
 
 | Issue | Task                                              | Priority | Status |
 | ----- | ------------------------------------------------- | -------- | ------ |
-| #36   | Source corpus and NIST example-vector provenance. | P0       | Open   |
+| #36   | Source corpus and NIST example-vector provenance. | P0       | Closed |
 | #37   | SHA3-224 and SHA3-384 APIs.                       | P0       | Closed |
-| #38   | FIPS 202 conformance harness, including bit cases.| P0       | Open   |
+| #38   | FIPS 202 conformance harness, including bit cases.| P0       | Closed |
 | #39   | Keccak constants, suffix, rate, and capacity.     | P0       | Closed |
-| #40   | SP 800-185 encoding helpers.                      | P0       | Open   |
-| #41   | cSHAKE128/256.                                    | P0       | Open   |
-| #42   | KMAC128/256 and KMACXOF.                          | P0       | Open   |
-| #43   | TupleHash and TupleHashXOF.                       | P1       | Open   |
-| #44   | ParallelHash and ParallelHashXOF.                 | P1       | Open   |
-| #45   | Security, zeroization, and API misuse docs.       | P1       | Open   |
-| #46   | VM/web portability and benchmarks.                | P1       | Open   |
-| #47   | Release docs, changelog, and package metadata.    | P0       | Open   |
-| #48   | Epic.                                             | P0       | Open   |
+| #40   | SP 800-185 encoding helpers.                      | P0       | Closed |
+| #41   | cSHAKE128/256.                                    | P0       | Closed |
+| #42   | KMAC128/256 and KMACXOF.                          | P0       | Closed |
+| #43   | TupleHash and TupleHashXOF.                       | P1       | Closed |
+| #44   | ParallelHash and ParallelHashXOF.                 | P1       | Closed |
+| #45   | Security, zeroization, and API misuse docs.       | P1       | Closed |
+| #46   | VM/web portability and benchmarks.                | P1       | Closed |
+| #47   | Release docs, changelog, and package metadata.    | P0       | Closed |
+| #48   | Epic.                                             | P0       | Closed |
 
 Release criteria:
 

@@ -671,7 +671,7 @@ Add to `pubspec.yaml`:
 
 ```yaml
 dependencies:
-  pqcrypto: ^0.4.6
+  pqcrypto: ^0.6.0
 ```
 
 `pqcrypto` pulls in no third-party dependencies of its own.

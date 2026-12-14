@@ -14,7 +14,7 @@
     "dart2wasm"
   ],
   "license": "MIT",
-  "softwareVersion": "0.4.6",
+  "softwareVersion": "0.6.0",
   "applicationCategory": "Cryptography library",
   "keywords": [
     "Dart post-quantum cryptography",

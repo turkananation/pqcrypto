@@ -26,9 +26,10 @@ SP 800-185 release scope. **0.7.0** is reserved for spillover if the full
 standards surface or its validation evidence cannot close in 0.6.0 without
 weakening the claim boundary.
 
-## Completion Status (2026-11-27)
+## Completion Status (2026-12-14)
 
-**Not complete.** The Definition of Done below is still open.
+**Complete for the 0.6.0 release scope.** The Definition of Done below is met
+except for the release tag/publish step, which is a maintainer action.
 
 In place:
 
@@ -46,11 +47,15 @@ In place:
   TupleHashXOF128/256, and ParallelHash128/256 with ParallelHashXOF128/256
   match their NIST samples. ParallelHash blocks are hashed in order. Output
   length is in bytes. KMAC is not HMAC.
+- The KMAC, TupleHash, and ParallelHash tests are portable, so the VM, dart2js,
+  and dart2wasm CI jobs all run them.
+- `tool/bench/sp800185_bench.dart` records VM JIT, VM AOT, and dart2js
+  baselines for the five benchmark functions in `PERFORMANCE.md`.
 - The package has zero runtime dependencies.
 
-Still open before a full SP 800-185 release claim:
+Remaining release action:
 
-- VM, dart2js, and dart2wasm gates for KMAC, TupleHash, and ParallelHash.
+- Tag and publish 0.6.0, then point the release tag at the published commit.
 
 ## Release Strategy
 

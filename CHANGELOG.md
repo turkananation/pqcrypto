@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.6.0 - 2026-12-14
 
 ### Added
 
@@ -19,6 +19,7 @@
 - Keccak-f[1600] rounds are straight-line 32-bit lanes, and one-shot sponges reuse one wiped scratch. SHA-512 rotates return into locals.
 - Record 0.4.0 through 0.4.6 as published. ML-KEM coefficients are an `Int16List`.
 - Check non-byte FIPS 202 examples with internal `fips202AbsorbBits`.
+- Added `tool/bench/sp800185_bench.dart` and recorded VM JIT, VM AOT, and dart2js baselines for SHA3-256, SHAKE256, KMAC256, TupleHash256, and ParallelHash256 in `PERFORMANCE.md`.
 
 ## 0.4.6
 
