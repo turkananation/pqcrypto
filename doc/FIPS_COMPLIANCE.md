@@ -32,6 +32,10 @@ Current ML-KEM evidence:
 - `test/kem_validation_test.dart`, `test/pack_test.dart`, `test/poly_test.dart`,
   `test/keygen_derivation_test.dart`, `test/keccak_test.dart`, and
   `test/roundtrip_test.dart` cover key input-validation and regression risks.
+- `test/kem_implicit_rejection_test.dart` pins the exact FIPS 203
+  implicit-rejection value `J(z || c)` for invalid ciphertexts on all three
+  parameter sets. It runs on the VM, `dart2js`, and `dart2wasm`, and is the
+  regression gate for GHSA-r683-c652-7385.
 - `tool/openssl_interop/`, `tool/liboqs_interop/`, and
   `.github/workflows/interop.yml` provide native-provider interop coverage. The
   OpenSSL ML-KEM path includes the A-G proof for all three parameter sets.

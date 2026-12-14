@@ -1,18 +1,19 @@
 # Security Policy
 
-`pqcrypto` is a pure Dart post-quantum cryptography library (ML-KEM / FIPS 203
-and ML-DSA / FIPS 204). Because it implements cryptographic primitives, we take
-correctness and disclosure seriously and welcome reports.
+`pqcrypto` is a pure Dart post-quantum cryptography library (ML-KEM / FIPS 203,
+ML-DSA / FIPS 204, and SLH-DSA / FIPS 205). Because it implements cryptographic
+primitives, we take correctness and disclosure seriously and welcome reports.
 
 ## Supported Versions
 
 | Version | Supported            |
 | ------- | -------------------- |
-| 0.3.x   | Yes — security fixes |
-| < 0.3.0 | No — please upgrade  |
+| 0.4.x   | Yes — security fixes |
+| < 0.4.0 | No — please upgrade  |
 
-Only the latest published `0.3.x` line receives security fixes. The `main`
-branch is where fixes land first.
+Only the latest published `0.4.x` line receives security fixes. Security fixes
+are prepared on a private advisory branch, released from `main`, and merged
+back into `develop`.
 
 ## Reporting a Vulnerability
 
@@ -41,15 +42,16 @@ Please include, where possible:
 ## Scope and Cryptographic Caveats
 
 `pqcrypto` provides **implementation evidence** (checked-in KAT corpora, focused
-unit tests, OpenSSL interop for ML-KEM), **not** a validated cryptographic
-module. See [doc/FIPS_140_BOUNDARY.md](doc/FIPS_140_BOUNDARY.md) for the precise
-claim boundary. In particular:
+unit tests, OpenSSL/liboqs interop for ML-KEM, ML-DSA, and SLH-DSA), **not** a
+validated cryptographic module. See
+[doc/FIPS_140_BOUNDARY.md](doc/FIPS_140_BOUNDARY.md) for the precise claim
+boundary. In particular:
 
 - **No CMVP/FIPS 140 validation.** Do not deploy this library where a validated
   module is contractually or legally required without your own validation.
 - **Best-effort side-channel resistance.** Keccak is structurally constant-time;
   the ML-DSA norm check and rejection loops evaluate all coefficients with no
-  early exit; ML-KEM decapsulation uses constant-time output selection. However,
+  early exit; ML-KEM decapsulation uses branchless output selection. However,
   pure Dart compiled to the VM, dart2js, and dart2wasm cannot *guarantee*
   constant-time execution (JIT, GC, and per-iteration branch directions are out
   of our control). Treat timing/cache side-channel resistance as best-effort.
@@ -72,5 +74,6 @@ practical key-recovery side channel) are in scope and very welcome.
 - Requests for CMVP/FIPS 140 certification (a separate, formal process).
 - Theoretical side-channel concerns already documented in
   [doc/SECURITY_AUDIT.md](doc/SECURITY_AUDIT.md) without a concrete exploit.
-- Vulnerabilities in the developer-only OpenSSL interop tool under
-  `tool/openssl_interop/`, which is never shipped to consumers.
+- Vulnerabilities in the developer-only OpenSSL/liboqs interop tools under
+  `tool/openssl_interop/` and `tool/liboqs_interop/`, which are never shipped
+  to consumers.

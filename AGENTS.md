@@ -1,6 +1,6 @@
 # AI Development Workflows for pqcrypto
 
-Last updated: 2026-06-15
+Last updated: 2026-12-14
 
 This file tells coding agents how to work in this repository. Ground every
 claim in the live code, [CHANGELOG.md](CHANGELOG.md), and the canonical
@@ -8,7 +8,7 @@ documentation root [doc/](doc/).
 
 ## Current Truth
 
-- Package version: `0.4.5`.
+- Package version: `0.4.6`.
 - Runtime dependencies: none. FIPS 202 SHA3/SHAKE and FIPS 180-4 SHA-2 are
   vendored in `lib/src/common/`.
 - ML-KEM: supported for ML-KEM-512/768/1024 with checked-in KAT vectors,
