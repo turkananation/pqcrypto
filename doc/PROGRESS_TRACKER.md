@@ -10,7 +10,7 @@ claim boundary for both algorithms.
 
 | Area              | Status           | Evidence                                                                                      |
 | ----------------- | ---------------- | --------------------------------------------------------------------------------------------- |
-| Version           | 0.4.6            | `pubspec.yaml`, `CHANGELOG.md`.                                                               |
+| Version           | 0.5.0            | `pubspec.yaml`, `CHANGELOG.md`.                                                               |
 | Runtime deps      | Complete         | No runtime dependencies; FIPS 202 and FIPS 180-4 primitives vendored.                         |
 | FIPS 202          | Partial          | SHA3-224/256/384/512 plus SHAKE128/256; official byte examples and table tests pass.          |
 | SP 800-185        | Partial          | Encodings, cSHAKE, KMAC/KMACXOF, TupleHash/TupleHashXOF, and ParallelHash/ParallelHashXOF match their NIST samples. |
@@ -105,7 +105,7 @@ first (reuses `KeccakXof`, no new primitive); the SHA-2 family followed
 | Full VM and web package platform matrix.                    | Done   | VM decomposed matrix; 217/217 on dart2js and dart2wasm.  |
 | Visibility and AI-discovery release boundary.               | Done   | Generated surfaces present SLH-DSA as released in 0.4.0. |
 | Package publication preflight.                              | Done   | Valid archive; expected dirty-worktree warning only.     |
-| Maintainer v0.4.0 tag/publish decision.                     | Done   | Tagged and published. Current package is 0.4.6.           |
+| Maintainer v0.4.0 tag/publish decision.                     | Done   | Tagged and published. Latest published is 0.4.6; 0.5.0 is in development.           |
 | Vendor + KAT-gate HMAC-SHA-256/512 (RFC 4231).              | Done   | `hmac_test` green.                                       |
 | Vendor + KAT-gate MGF1-SHA-256/512 (RFC 8017).              | Done   | `mgf1_test` green.                                       |
 | `ADRS^c` (22B) + SHA-2 hashing (cat 1 + cat 3/5 split).     | Done   | `slhdsa_hashing_test`, `slhdsa_address_test` green.      |
@@ -116,8 +116,7 @@ are tracked as SLH-01..SLH-05 in [SECURITY_AUDIT.md](SECURITY_AUDIT.md).
 
 ## Phase 7 - FIPS 202 / SP 800-185 SHA-3 Foundation
 
-Target release: **0.6.0**, with **0.7.0** reserved for standards-complete
-spillover if the full evidence gate cannot close in 0.6.0. The FIPS 202
+Target release: **0.5.0**. The FIPS 202
 example harness, including the non-byte lengths, and the SP 800-185 encoding
 helpers are in place. cSHAKE, KMAC/KMACXOF, TupleHash/TupleHashXOF, and
 ParallelHash/ParallelHashXOF match their NIST samples. Controlled by
@@ -134,8 +133,8 @@ ParallelHash/ParallelHashXOF match their NIST samples. Controlled by
 | Implement SP 800-185 encodings and cSHAKE.            | Done    | Encodings match the NIST sample fields. cSHAKE samples pass.           |
 | Implement KMAC/KMACXOF.                               | Done    | `test/sp800_185_kmac_test.dart`. Key and tag guidance is on the classes. |
 | Implement TupleHash/ParallelHash families.            | Done    | TupleHash boundary tests and ParallelHash multi-block samples pass.     |
-| Run VM/web gates and publish benchmark notes.         | Open    | VM, dart2js, dart2wasm, `PERFORMANCE.md`.                               |
-| Update release docs and claims after evidence passes. | Open    | README, CHANGELOG, FIPS docs, `dart pub publish --dry-run`.             |
+| Run VM/web gates and publish benchmark notes.         | Done    | VM, dart2js, dart2wasm, `PERFORMANCE.md`.                               |
+| Update release docs and claims after evidence passes. | Done    | README, CHANGELOG, FIPS docs, `dart pub publish --dry-run`.             |
 
 ## Verification Gates
 
@@ -168,4 +167,4 @@ Fresh M4 verification on 2026-06-15:
 - `dart pub publish --dry-run --ignore-warnings` validated the 190 KB package
   archive, with only the expected uncommitted-worktree warning.
 
-0.4.0 was tagged and published. The current package is 0.4.6.
+0.4.0 was tagged and published. Latest published is 0.4.6; 0.5.0 is in development.

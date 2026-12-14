@@ -1,6 +1,6 @@
 # Performance Notes
 
-Last updated: 2026-06-16
+Last updated: 2026-12-14
 
 This document records performance direction, not a certified benchmark report.
 Run fresh benchmarks before publishing timing claims.
@@ -65,6 +65,53 @@ recommended interactive default, but its 17,088-byte signature and roughly
 1.4-1.7 second signing baseline still require explicit product-level latency
 and payload-size planning.
 
+## FIPS 202 / SP 800-185 Baseline
+
+`tool/bench/sp800185_bench.dart` measures the public SHA-3 / SP 800-185
+surface. Each cell is the median of five timed batches after a one-second
+warmup, on inputs of 64 bytes, 4 KiB, and 1 MiB. These are **single-process
+engineering baselines**, not a statistical benchmark or a service-level
+guarantee.
+
+Environment: Dart 3.14.0 (stable), Linux 7.2.15, Intel Core i3-5005U
+(2.00 GHz, 4 logical cores), Node 18.19.1 for `dart2js`. The host was shared
+and not idle, so treat the numbers as conservative.
+
+Latency, microseconds per operation:
+
+| Function | Bytes | vm-jit µs | vm-aot µs | dart2js-node µs |
+| --- | ---: | ---: | ---: | ---: |
+| SHA3-256 | 64 | 12.2 | 13.2 | 15.6 |
+| SHA3-256 | 4096 | 417.7 | 283.1 | 437.5 |
+| SHA3-256 | 1048576 | 78692.0 | 61810.0 | 124000.0 |
+| SHAKE256 | 64 | 16.4 | 10.6 | 27.3 |
+| SHAKE256 | 4096 | 318.9 | 201.0 | 375.0 |
+| SHAKE256 | 1048576 | 84559.0 | 67567.0 | 128000.0 |
+| KMAC256 | 64 | 66.8 | 30.7 | 109.4 |
+| KMAC256 | 4096 | 454.7 | 328.2 | 500.0 |
+| KMAC256 | 1048576 | 116203.0 | 110881.0 | 133000.0 |
+| TupleHash256 | 64 | 32.7 | 20.5 | 54.7 |
+| TupleHash256 | 4096 | 689.2 | 463.6 | 500.0 |
+| TupleHash256 | 1048576 | 126362.0 | 94506.0 | 116000.0 |
+| ParallelHash256 | 64 | 41.2 | 39.1 | 125.0 |
+| ParallelHash256 | 4096 | 382.2 | 263.2 | 875.0 |
+| ParallelHash256 | 1048576 | 110224.0 | 80478.0 | 127000.0 |
+
+Throughput at 1 MiB, MiB/s. ParallelHash here is the sequential
+implementation, so it is not faster than SHAKE:
+
+| Function | vm-jit | vm-aot | dart2js-node |
+| --- | ---: | ---: | ---: |
+| SHA3-256 | 12.71 | 16.18 | 8.06 |
+| SHAKE256 | 11.83 | 14.80 | 7.81 |
+| KMAC256 | 8.61 | 9.02 | 7.52 |
+| TupleHash256 | 7.91 | 10.58 | 8.62 |
+| ParallelHash256 | 9.07 | 12.43 | 7.87 |
+
+`dart2wasm` was not measured locally: the installed Node 18 cannot compile the
+module that Dart 3.14 emits. The CI web job still runs the dart2wasm
+correctness suite.
+
 ## Known Hotspots
 
 | Area                      | Why it matters                                     | Improvement direction                              |
@@ -78,6 +125,15 @@ and payload-size planning.
 ## Benchmark Commands
 
 ```bash
+dart run tool/bench/sp800185_bench.dart --target=vm-jit
+
+dart compile exe tool/bench/sp800185_bench.dart -o /tmp/sp800185_bench
+/tmp/sp800185_bench --target=vm-aot
+
+dart compile js -O2 -DSP800185_BENCH_TARGET=dart2js-node \
+  tool/bench/sp800185_bench.dart -o /tmp/sp800185_bench.js
+node tool/bench/run_dart2js.mjs /tmp/sp800185_bench.js
+
 dart run tool/bench/slhdsa_bench.dart --target=vm-jit
 
 dart compile js -O2 \

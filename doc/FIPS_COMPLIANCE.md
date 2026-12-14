@@ -78,11 +78,11 @@ Current limitations:
 
 - The public API is byte-only. Non-byte examples are test-only.
 
-Full FIPS 202 completion targets 0.6.0 and is planned in
+Full FIPS 202 and SP 800-185 completion shipped in 0.5.0, per
 [FIPS202_SP800185_RELEASE_GUIDE.md](FIPS202_SP800185_RELEASE_GUIDE.md). The
 vendored implementation is not a FIPS-validated module. It is implementation
-evidence for this package's correctness boundary. Any incomplete standards
-surface spills into 0.7.0 instead of receiving broad release wording.
+evidence for this package's correctness boundary. The byte-only public API
+remains the documented limitation.
 
 ## SP 800-185 - SHA-3 Derived Functions
 

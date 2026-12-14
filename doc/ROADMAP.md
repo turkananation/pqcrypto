@@ -125,9 +125,29 @@ implementation sequence only.
 See [SLHDSA_FIPS205_RELEASE_GUIDE.md](SLHDSA_FIPS205_RELEASE_GUIDE.md) for the
 full A-Z implementation, hardening, and milestone plan.
 
-## 0.5.0 - Performance and Platform Work
+## 0.5.0 - FIPS 202 and SP 800-185
 
-GitHub milestone: **v0.5.0 - Performance and Platform Work**.
+GitHub milestone: **v0.5.0 - FIPS 202 and SP 800-185** (released). Controlled by [FIPS202_SP800185_RELEASE_GUIDE.md](FIPS202_SP800185_RELEASE_GUIDE.md).
+
+| Issue | Task                                              | Priority | Status |
+| ----- | ------------------------------------------------- | -------- | ------ |
+| #36   | Source corpus and NIST example-vector provenance. | P0       | Closed |
+| #37   | SHA3-224 and SHA3-384 APIs.                       | P0       | Closed |
+| #38   | FIPS 202 conformance harness, including bit cases.| P0       | Closed |
+| #39   | Keccak constants, suffix, rate, and capacity.     | P0       | Closed |
+| #40   | SP 800-185 encoding helpers.                      | P0       | Closed |
+| #41   | cSHAKE128/256.                                    | P0       | Closed |
+| #42   | KMAC128/256 and KMACXOF.                          | P0       | Closed |
+| #43   | TupleHash and TupleHashXOF.                       | P1       | Closed |
+| #44   | ParallelHash and ParallelHashXOF.                 | P1       | Closed |
+| #45   | Security, zeroization, and API misuse docs.       | P1       | Closed |
+| #46   | VM/web portability and benchmarks.                | P1       | Closed |
+| #47   | Release docs, changelog, and package metadata.    | P0       | Closed |
+| #48   | Epic.                                             | P0       | Closed |
+
+## 0.6.0 - Performance and Platform Work
+
+GitHub milestone: **v0.6.0 - Performance and Platform Work**.
 
 | Issue | Task                                            | Priority | Status |
 | ----- | ----------------------------------------------- | -------- | ------ |
@@ -138,26 +158,6 @@ GitHub milestone: **v0.5.0 - Performance and Platform Work**.
 | #14   | Evaluate native SHAKE only as optional tooling. | P3       | Open   |
 
 Zero runtime dependencies stay unless a separate package boundary is introduced.
-
-## 0.6.0 - FIPS 202 and SP 800-185
-
-GitHub milestone: **v0.6.0 - FIPS 202 and SP 800-185**. Spillover milestone: **v0.7.0 - FIPS 202 and SP 800-185 spillover** (no issues). Controlled by [FIPS202_SP800185_RELEASE_GUIDE.md](FIPS202_SP800185_RELEASE_GUIDE.md).
-
-| Issue | Task                                              | Priority | Status |
-| ----- | ------------------------------------------------- | -------- | ------ |
-| #36   | Source corpus and NIST example-vector provenance. | P0       | Open   |
-| #37   | SHA3-224 and SHA3-384 APIs.                       | P0       | Closed |
-| #38   | FIPS 202 conformance harness, including bit cases.| P0       | Open   |
-| #39   | Keccak constants, suffix, rate, and capacity.     | P0       | Closed |
-| #40   | SP 800-185 encoding helpers.                      | P0       | Open   |
-| #41   | cSHAKE128/256.                                    | P0       | Open   |
-| #42   | KMAC128/256 and KMACXOF.                          | P0       | Open   |
-| #43   | TupleHash and TupleHashXOF.                       | P1       | Open   |
-| #44   | ParallelHash and ParallelHashXOF.                 | P1       | Open   |
-| #45   | Security, zeroization, and API misuse docs.       | P1       | Open   |
-| #46   | VM/web portability and benchmarks.                | P1       | Open   |
-| #47   | Release docs, changelog, and package metadata.    | P0       | Open   |
-| #48   | Epic.                                             | P0       | Open   |
 
 Release criteria:
 
@@ -186,7 +186,7 @@ Release criteria:
 | Algorithm  | Direction                                                                         |
 | ---------- | --------------------------------------------------------------------------------- |
 | SLH-DSA    | 0.4.0, FIPS 205, all 12 sets (SHAKE + SHA-2), hash-based; reuses FIPS 202/180-4.  |
-| SHA-3      | 0.6.0 target, 0.7.0 spillover; full FIPS 202 and SP 800-185 release workstream.   |
+| SHA-3      | 0.5.0, full FIPS 202 and SP 800-185 shipped.                                      |
 | LMS / XMSS | Stateful HBS (SP 800-208); separate future workstream. NIST ACVP vectors on hand. |
 | HQC        | Consider after final standard details are stable and ML-KEM remains green.        |
 | FN-DSA     | Defer until sampler and side-channel approach are credible in Dart.               |

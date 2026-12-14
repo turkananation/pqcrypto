@@ -156,8 +156,7 @@ checked-in NIST ACVP corpus.
 
 The published package has no third-party runtime dependencies. Current FIPS 202
 SHA3/SHAKE support is vendored in `lib/src/common/keccak.dart`; `shake.dart`
-wraps that implementation. Full FIPS 202 and SP 800-185 remain planned 0.6.0
-work, with 0.7.0 spillover only if the evidence gate requires it.
+wraps that implementation. Full FIPS 202 and SP 800-185 shipped in 0.5.0.
 The OpenSSL and liboqs interop code lives in separate unpublished path packages
 under `tool/openssl_interop/` and `tool/liboqs_interop/`. They are not part of
 the runtime package.

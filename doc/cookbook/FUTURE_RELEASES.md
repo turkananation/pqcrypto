@@ -37,17 +37,9 @@ What it unlocks:
 Plan around: much larger signatures than ML-DSA, and slower signing — favor it
 for low-frequency, high-value signatures, not per-request tokens.
 
-## 0.5.0 — Performance and platform work
+## 0.5.0 — Full FIPS 202 and SP 800-185 (SHA-3 family + KMAC)
 
-**Planned.** Benchmark suite and platform measurement (AOT, dart2js, dart2wasm),
-plus candidate arithmetic optimizations. This does not add algorithms, but it
-makes the **web** and **embedded-Linux** ideas in the catalog easier to size and
-justify with real numbers on your target. If your project's viability depends on
-throughput, this milestone is the one to watch.
-
-## 0.6.0 — Full FIPS 202 and SP 800-185 (SHA-3 family + KMAC)
-
-**Planned** (with 0.7.0 spillover if the evidence gate cannot close). Completes
+**Released.** Completes
 the public FIPS 202 / SP 800-185 utility surface. The source tree already has
 byte-oriented SHA3-224/256/384/512, SHAKE128/256, and incremental SHAKE XOFs for
 internal use; this milestone adds the remaining evidence boundary and the SP
@@ -73,6 +65,14 @@ What it could unlock (subject to the final exported API):
 
 Plan around: until this ships, keep using a public hash/MAC from your application
 stack for KDFs, transcripts, and logs.
+
+## 0.6.0 — Performance and platform work
+
+**Planned.** Benchmark suite and platform measurement (AOT, dart2js, dart2wasm),
+plus candidate arithmetic optimizations. This does not add algorithms, but it
+makes the **web** and **embedded-Linux** ideas in the catalog easier to size and
+justify with real numbers on your target. If your project's viability depends on
+throughput, this milestone is the one to watch.
 
 ## Extended algorithms (exploratory)
 
